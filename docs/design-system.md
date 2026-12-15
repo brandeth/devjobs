@@ -133,6 +133,16 @@ Don't add named spacing tokens such as `--spacing-200`. They would clash with Ta
 
 Layout follows the design: a white (dark mode: `very-dark-blue`) `rounded-md` card with 32px side padding and a 50×50 `rounded-2xl` logo that sits half above the card (25px). The logo is followed by a 24px gap, then the details: 12px gaps within the meta block and 40px before the location. The details block always reserves room for a 2-line title (`min-h-31.5` = time 26 + 12 + title 2 × 25 + 12 + company 26 = 126px), so every card is the same height: 253px, or 278px including the logo overhang. That is 25px taller than the design's single-line card (228px). With a 1-line title, the spare space sits between the company and the location, so the title and company stay together. If you change the line heights of `text-preset-3` or `text-preset-4`, update that `min-h` too. A few geometry values (25px, 50px, 21px) aren't on the spacing scale. They use quarter-step classes (`mt-6.25`, `size-12.5`, `pb-5.25`) to match the design exactly. Extra classes passed to the component are merged onto the `<article>`.
 
+### Company logo — `<x-company-logo>`
+
+[`resources/views/components/company-logo.blade.php`](../resources/views/components/company-logo.blade.php)
+
+```blade
+<x-company-logo company="Scoot" :logo="$logoUrl" background="#E99210" class="size-12.5 rounded-2xl" />
+```
+
+The company's logo, centered on its brand color (`background`, `violet` if none). The caller sets the size and shape with `class`: the job listing card uses 50×50 `rounded-2xl`, and the job page's company card uses 140×140. Without a `logo`, the company's first letter is shown in `letter-class` (default `text-preset-3`). It's white, or `very-dark-blue` on a light hex color such as `#F2DECB`.
+
 ### Job listing — `<x-job-listing>`
 
 [`resources/views/components/job-listing.blade.php`](../resources/views/components/job-listing.blade.php)
