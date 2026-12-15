@@ -1,0 +1,66 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+
+class SearchFiltersComponentTest extends TestCase
+{
+    public function test_it_renders_empty_fields_by_default(): void
+    {
+        $view = $this->blade('<x-search-filters action="/jobs" />');
+
+        $view->assertSee('action="/jobs"', false)
+            ->assertSee('value=""', false)
+            ->assertSee('placeholder="Filter by title, companies, expertise…"', false)
+            ->assertSee('placeholder="Filter by location…"', false)
+            ->assertSee('Full Time Only')
+            ->assertSee('Search');
+
+        $this->assertFalse($this->isFullTimeChecked((string) $view));
+    }
+
+    public function test_it_has_dark_mode_styles(): void
+    {
+        $view = $this->blade('<x-search-filters />');
+
+        $view->assertSee('dark:bg-very-dark-blue', false)
+            ->assertSee('dark:placeholder:text-white/50', false)
+            ->assertSee('dark:bg-white/10', false);
+    }
+
+    public function test_it_uses_the_given_values(): void
+    {
+        $view = $this->blade('<x-search-filters title="Software Engineer" location="New York" :full-time="true" />');
+
+        $view->assertSee('value="Software Engineer"', false)
+            ->assertSee('value="New York"', false);
+
+        $this->assertTrue($this->isFullTimeChecked((string) $view));
+    }
+
+    public function test_it_fills_the_fields_from_the_query_string(): void
+    {
+        $this->get('/?title=Engineer&location=Berlin&full_time=1');
+
+        $view = $this->blade('<x-search-filters />');
+
+        $view->assertSee('value="Engineer"', false)
+            ->assertSee('value="Berlin"', false);
+
+        $this->assertTrue($this->isFullTimeChecked((string) $view));
+    }
+
+    public function test_it_escapes_values(): void
+    {
+        $view = $this->blade('<x-search-filters title="&quot;><script>alert(1)</script>" />');
+
+        $view->assertDontSee('<script>alert(1)</script>', false);
+    }
+
+    /** The checkbox's `checked` attribute, not the checked: classes. */
+    private function isFullTimeChecked(string $html): bool
+    {
+        return (bool) preg_match('/name="full_time"\s+value="1"\s+checked\s/', $html);
+    }
+}
