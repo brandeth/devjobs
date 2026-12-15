@@ -10,8 +10,10 @@
       Do, 44px apart, each with a 24px gap between heading, text and list.
     - 80px below the job, a 96px white bar across the page with the title, company and
       Apply Now again.
-    Only the desktop design exists so far; below 768px the company card and the job
-    header stack, which is an assumption.
+    Tablet (design: "Detail - Tablet - Light"): the same layout with 40px side margins
+    (689px wide at 768px), and 53px between the job and the apply bar.
+    No mobile design yet: below 768px the company card and the job header stack, which
+    is an assumption.
 --}}
 @php
     $postedAt = $job['posted_at'];
@@ -35,7 +37,7 @@
                     class="h-35 w-full md:w-35"
                 />
 
-                <div class="flex flex-col items-start gap-6 p-6 md:flex-1 md:flex-row md:items-center md:justify-between md:py-0 md:pr-10.75 md:pl-0">
+                <div class="flex flex-col items-start gap-6 p-6 md:flex-1 md:flex-row md:items-center md:justify-between md:py-0 md:pr-10 md:pl-0 lg:pr-10.75">
                     <div class="flex flex-col gap-1.5">
                         <p class="text-preset-2 text-very-dark-blue dark:text-white">{{ $job['company'] }}</p>
                         <p class="text-preset-4 text-dark-grey">{{ $website }}</p>
@@ -46,7 +48,7 @@
             </div>
         </x-site-header>
 
-        <main class="flex-1 px-6 pt-8 pb-20">
+        <main class="flex-1 px-6 pt-8 pb-20 md:px-10 md:pb-13.25 lg:pb-20">
             <article class="mx-auto flex max-w-182.5 flex-col gap-10 rounded-md bg-white p-6 dark:bg-very-dark-blue md:p-11">
                 <header class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-5.5">
                     <div class="flex flex-col gap-1.5">
@@ -97,7 +99,7 @@
         </main>
 
         {{-- Apply bar: 96px tall on desktop --}}
-        <footer class="bg-white px-6 dark:bg-very-dark-blue">
+        <footer class="bg-white px-6 dark:bg-very-dark-blue md:px-10">
             <div class="mx-auto flex max-w-182.5 items-center justify-between gap-6 py-6 md:h-24 md:py-0">
                 <div class="flex flex-col gap-1.5 max-md:hidden">
                     <p class="text-preset-3 text-very-dark-blue dark:text-white">{{ $job['title'] }}</p>
