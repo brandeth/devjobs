@@ -31,12 +31,6 @@
 @php
     $postedDate = $postedAt instanceof \DateTimeInterface ? \Illuminate\Support\Carbon::instance($postedAt) : null;
     $postedLabel = $postedDate?->diffForHumans(short: true) ?? $postedAt;
-
-    // On a light brand color (such as #F2DECB) the fallback letter is dark instead of white.
-    $lightLogoBackground = false;
-    if (is_string($logoBackground) && preg_match('/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $logoBackground, $rgb)) {
-        $lightLogoBackground = (0.299 * hexdec($rgb[1]) + 0.587 * hexdec($rgb[2]) + 0.114 * hexdec($rgb[3])) > 186;
-    }
 @endphp
 
 <article {{ $attributes->class([
@@ -44,19 +38,7 @@
     'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-violet',
 ]) }}>
     {{-- Logo: 50×50, half of it sits above the card --}}
-    <div
-        @class([
-            '-mt-6.25 flex size-12.5 shrink-0 items-center justify-center overflow-hidden rounded-2xl',
-            'bg-violet' => ! $logoBackground,
-        ])
-        @if ($logoBackground) style="background-color: {{ $logoBackground }}" @endif
-    >
-        @if ($logo)
-            <img src="{{ $logo }}" alt="" class="max-h-[80%] max-w-[80%]" loading="lazy">
-        @else
-            <span @class(['text-preset-3', 'text-very-dark-blue' => $lightLogoBackground, 'text-white' => ! $lightLogoBackground]) aria-hidden="true">{{ mb_strtoupper(mb_substr($company, 0, 1)) }}</span>
-        @endif
-    </div>
+    <x-company-logo :company="$company" :logo="$logo" :background="$logoBackground" class="-mt-6.25 size-12.5 rounded-2xl" />
 
     <div class="flex flex-col gap-10">
         {{--
