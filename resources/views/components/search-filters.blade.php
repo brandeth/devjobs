@@ -76,9 +76,6 @@
             Full Time Only
         </label>
 
-        <button
-            type="submit"
-            class="w-full shrink-0 cursor-pointer rounded-md bg-violet px-8 py-3 sm:w-auto text-preset-4-bold text-white transition-colors hover:bg-light-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
-        >Search</button>
+        <x-button type="submit" class="w-full sm:w-auto">Search</x-button>
     </div>
 </form>
