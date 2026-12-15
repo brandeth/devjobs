@@ -1,6 +1,6 @@
 # Design system
 
-**Live style guide:** open [`/design-system`](http://localhost:8000/design-system) while the app is running (`composer dev`). It shows every color, text preset, spacing step and radius, and the job listing components in their states. A Light / Dark / System switch in its header changes the appearance the same way Settings → Appearance does, so you can check both themes. The page is [`resources/views/design-system.blade.php`](../resources/views/design-system.blade.php), and its route is only registered outside production. When you add a token or component, add it to that page too. Write classes out in full there (for example `'bg-violet'`), because Tailwind can't detect class names built from pieces.
+**Live style guide:** open [`/design-system`](http://localhost:8000/design-system) while the app is running (`composer dev`). It shows every color, text preset, spacing step and radius, and every component in its states. The light / dark toggle in its header switches the whole page, so you can check both themes. The page is [`resources/views/design-system.blade.php`](../resources/views/design-system.blade.php), and its route is only registered outside production. When you add a token or component, add it to that page too. Write classes out in full there (for example `'bg-violet'`), because Tailwind can't detect class names built from pieces.
 
 The DevJobs design tokens live in the `@theme` block of [`resources/css/app.css`](../resources/css/app.css). Tailwind CSS v4 turns each token into utility classes, so use the classes in Blade views instead of hard-coding hex values or pixel sizes.
 
@@ -143,6 +143,28 @@ Layout follows the design: a white (dark mode: `very-dark-blue`) `rounded-md` ca
 
 Renders the jobs as a list of cards in a grid: 1 column on mobile, 2 from `md` (768px), 3 from `lg` (1024px). Gaps are 30px between columns and 40px between rows. Each job can be an array or an object, such as an Eloquent model, with `title`, `company`, `location`, `contract`, `posted_at`, and optionally `logo`, `logo_background` and `url`. With no jobs, it shows the `empty` message. The tablet and mobile layouts follow common defaults, since only the desktop design was provided.
 
+### Theme toggle — `<x-theme-toggle>`
+
+[`resources/views/components/theme-toggle.blade.php`](../resources/views/components/theme-toggle.blade.php)
+
+```blade
+<x-theme-toggle />
+```
+
+The light / dark switch for the header (design: "Light - Dark Toggle Button"): a white sun icon (20px), a 48×24 white `rounded-full` track with a 14px `violet` knob, and a white moon icon (12px), 16px apart. Its icons are white, so put it on a dark background such as the header.
+
+| State | Knob |
+| --- | --- |
+| Light mode | Left (6px in) |
+| Dark mode | Right (slides 22px, `translate-x-5.5`) |
+| Hover, either mode | `light-violet` |
+
+- It's a `<button role="switch">` named "Dark mode", with `aria-checked` showing whether dark mode is on. Keyboard focus shows a white outline.
+- Clicking it saves "light" or "dark" in the same place as Settings → Appearance (Flux's `flux.appearance` in local storage). To follow the operating system again, choose "System" in Settings → Appearance.
+- The knob position comes from the `.dark` class on `<html>` (`dark:translate-x-5.5`), so it's right before any JavaScript runs. A small script, output once per page, handles clicks and keeps `aria-checked` in sync with any appearance change, including ones made elsewhere.
+- It works on plain Blade pages and on Livewire pages that load Flux's JavaScript, which replaces the appearance helper with its own store.
+- The knob slides in 200ms, or instantly if the user prefers reduced motion.
+
 ### Button — `<x-button>`
 
 [`resources/views/components/button.blade.php`](../resources/views/components/button.blade.php)
@@ -199,7 +221,7 @@ The hover colors are assumptions too; the reference only showed the four desktop
 
 ### Dark mode
 
-Components follow the app appearance: Flux's `@fluxAppearance` (in `partials/head`) puts a `dark` class on `<html>` based on the user's Settings → Appearance choice or their system theme, and `dark:` classes apply under it. On the job listing card, dark mode changes only two things (design: "Job Listing Card - Dark"):
+Components follow the app appearance: Flux's `@fluxAppearance` (in `partials/head`) puts a `dark` class on `<html>` based on the user's Settings → Appearance choice or their system theme, and `dark:` classes apply under it. The header's `<x-theme-toggle>` switches between the two. On the job listing card, dark mode changes only two things (design: "Job Listing Card - Dark"):
 
 | Part | Light | Dark |
 | --- | --- | --- |

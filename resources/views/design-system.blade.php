@@ -5,8 +5,8 @@
     Tailwind only generates classes it can find as complete strings in the source,
     so every class used in the loops below is written out in full.
 
-    The page follows the app appearance (Flux's `.dark` class on <html>); the switch
-    in the header changes it the same way Settings → Appearance does.
+    The page follows the app appearance (Flux's `.dark` class on <html>); the
+    <x-theme-toggle> in the header switches it between light and dark.
 --}}
 @php
     $colors = [
@@ -68,8 +68,6 @@
         ['title' => 'Desktop Support Manager', 'company' => 'Creative', 'location' => 'Germany', 'contract' => 'Part Time', 'posted_at' => now()->subWeek(), 'logo_background' => '#4E1853', 'url' => '#listing'],
     ];
 
-    $appearances = ['light' => 'Light', 'dark' => 'Dark', 'system' => 'System'];
-
     $sections = ['colors' => 'Colors', 'typography' => 'Typography', 'spacing' => 'Spacing', 'radius' => 'Radius', 'components' => 'Components'];
 @endphp
 
@@ -90,16 +88,7 @@
                             @endforeach
                         </ul>
                     </nav>
-                    <div role="group" aria-label="Appearance" class="flex gap-1 rounded-md bg-very-dark-blue p-1 text-preset-5">
-                        @foreach ($appearances as $value => $label)
-                            <button
-                                type="button"
-                                data-appearance="{{ $value }}"
-                                aria-pressed="false"
-                                class="rounded-sm px-3 py-2 text-grey transition-colors hover:text-white aria-pressed:bg-violet aria-pressed:text-white"
-                            >{{ $label }}</button>
-                        @endforeach
-                    </div>
+                    <x-theme-toggle />
                 </div>
             </div>
         </header>
@@ -209,6 +198,17 @@
                     <hr class="border-very-dark-blue/15 dark:border-white/15">
                 </div>
 
+                <div id="theme-toggle" class="flex scroll-mt-6 flex-col gap-6">
+                    <div class="flex flex-col gap-2">
+                        <h3 class="text-preset-3"><code>&lt;x-theme-toggle&gt;</code></h3>
+                        <p class="text-preset-4 text-dark-grey">Click it to switch the whole page. The knob sits left in light mode and right in dark mode, and turns light violet on hover. It's meant for the header, so its icons are white.</p>
+                    </div>
+                    <figure class="flex flex-col items-start gap-3 rounded-md bg-midnight p-8">
+                        <x-theme-toggle />
+                        <figcaption class="text-preset-5 text-grey">Same toggle as in the page header</figcaption>
+                    </figure>
+                </div>
+
                 <div id="buttons" class="flex scroll-mt-6 flex-col gap-6">
                     <div class="flex flex-col gap-2">
                         <h3 class="text-preset-3"><code>&lt;x-button&gt;</code></h3>
@@ -254,7 +254,7 @@
                 <div class="flex flex-col gap-6">
                     <div class="flex flex-col gap-2">
                         <h3 class="text-preset-3"><code>&lt;x-job-listing-card&gt;</code></h3>
-                        <p class="text-preset-4 text-dark-grey">Hover or tab to the linked cards to see the hover and focus states. Use the Light / Dark switch at the top to see both designs.</p>
+                        <p class="text-preset-4 text-dark-grey">Hover or tab to the linked cards to see the hover and focus states. Use the light / dark toggle at the top to see both designs.</p>
                     </div>
                     <div class="grid gap-x-7.5 gap-y-10 rounded-md bg-light-grey p-8 dark:bg-midnight md:grid-cols-2 lg:grid-cols-3">
                         <figure class="flex flex-col gap-3">
@@ -336,30 +336,5 @@
                 </div>
             </section>
         </main>
-
-        <script>
-            // Light / Dark / System switch, using the window.Flux.applyAppearance() helper that Flux adds in partials/head.
-            (() => {
-                const buttons = document.querySelectorAll('[data-appearance]');
-                const current = () => {
-                    try { return localStorage.getItem('flux.appearance') || 'system'; } catch { return 'system'; }
-                };
-                const sync = () => buttons.forEach((button) => {
-                    button.setAttribute('aria-pressed', String(button.dataset.appearance === current()));
-                });
-
-                buttons.forEach((button) => button.addEventListener('click', () => {
-                    window.Flux.applyAppearance(button.dataset.appearance);
-                    sync();
-                }));
-
-                // In System mode, follow the OS theme if it changes while the page is open.
-                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-                    if (current() === 'system') window.Flux.applyAppearance('system');
-                });
-
-                sync();
-            })();
-        </script>
     </body>
 </html>
