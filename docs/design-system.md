@@ -128,7 +128,7 @@ Don't add named spacing tokens such as `--spacing-200`. They would clash with Ta
 | `contract` | yes | For example "Full Time" or "Part Time" |
 | `posted-at` | yes | A date renders as a short relative time ("5h ago", "1w ago") in a `<time>` element. A string is shown as is. |
 | `logo` | no | Image URL, centered in the 50×50 logo box. Without it, the company's first letter is shown. |
-| `logo-background` | no | Brand color behind the logo (defaults to `violet`) |
+| `logo-background` | no | Brand color behind the logo (defaults to `violet`). On a light hex color, such as `#F2DECB`, the fallback letter is `very-dark-blue` instead of white. |
 | `href` | no | Makes the whole card a link. Only linked cards get the hover state (title turns `dark-grey`) and a violet focus outline. |
 
 Layout follows the design: a white (dark mode: `very-dark-blue`) `rounded-md` card with 32px side padding and a 50×50 `rounded-2xl` logo that sits half above the card (25px). The logo is followed by a 24px gap, then the details: 12px gaps within the meta block and 40px before the location. The details block always reserves room for a 2-line title (`min-h-31.5` = time 26 + 12 + title 2 × 25 + 12 + company 26 = 126px), so every card is the same height: 253px, or 278px including the logo overhang. That is 25px taller than the design's single-line card (228px). With a 1-line title, the spare space sits between the company and the location, so the title and company stay together. If you change the line heights of `text-preset-3` or `text-preset-4`, update that `min-h` too. A few geometry values (25px, 50px, 21px) aren't on the spacing scale. They use quarter-step classes (`mt-6.25`, `size-12.5`, `pb-5.25`) to match the design exactly. Extra classes passed to the component are merged onto the `<article>`.
@@ -142,6 +142,20 @@ Layout follows the design: a white (dark mode: `very-dark-blue`) `rounded-md` ca
 ```
 
 Renders the jobs as a list of cards in a grid: 1 column on mobile, 2 from `md` (768px), 3 from `lg` (1024px). Gaps are 30px between columns and 40px between rows. Each job can be an array or an object, such as an Eloquent model, with `title`, `company`, `location`, `contract`, `posted_at`, and optionally `logo`, `logo_background` and `url`. With no jobs, it shows the `empty` message. The tablet and mobile layouts follow common defaults, since only the desktop design was provided.
+
+### Site header — `<x-site-header>`
+
+[`resources/views/components/site-header.blade.php`](../resources/views/components/site-header.blade.php)
+
+```blade
+<x-site-header>
+    <x-search-filters :action="route('home')" />
+</x-site-header>
+```
+
+The page header (design: "Header" on "Home - Desktop - Light"): a 160px (`h-40`) `violet` band with three rounded shapes in white at 8% (515×457, `rounded-5xl`, rotated 12° and -35°). From `md` up, its bottom-left corner is rounded by 100px (`rounded-bl-[100px]`; `rounded-bl-full` would give 160px on a band this tall). On top sit the white "devjobs" wordmark, linking home, and an `<x-theme-toggle>`, inside the 1110px content column (`max-w-277.5`), 44px from the top. Whatever is in the slot comes 44px below that row, so the 80px search filters hang 40px below the band, as designed. The band looks the same in both themes.
+
+The wordmark is text for now (32px bold Kumbh Sans); swap in the design's SVG logo when it's exported.
 
 ### Theme toggle — `<x-theme-toggle>`
 

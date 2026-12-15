@@ -31,6 +31,12 @@
 @php
     $postedDate = $postedAt instanceof \DateTimeInterface ? \Illuminate\Support\Carbon::instance($postedAt) : null;
     $postedLabel = $postedDate?->diffForHumans(short: true) ?? $postedAt;
+
+    // On a light brand color (such as #F2DECB) the fallback letter is dark instead of white.
+    $lightLogoBackground = false;
+    if (is_string($logoBackground) && preg_match('/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $logoBackground, $rgb)) {
+        $lightLogoBackground = (0.299 * hexdec($rgb[1]) + 0.587 * hexdec($rgb[2]) + 0.114 * hexdec($rgb[3])) > 186;
+    }
 @endphp
 
 <article {{ $attributes->class([
@@ -48,7 +54,7 @@
         @if ($logo)
             <img src="{{ $logo }}" alt="" class="max-h-[80%] max-w-[80%]" loading="lazy">
         @else
-            <span class="text-preset-3 text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($company, 0, 1)) }}</span>
+            <span @class(['text-preset-3', 'text-very-dark-blue' => $lightLogoBackground, 'text-white' => ! $lightLogoBackground]) aria-hidden="true">{{ mb_strtoupper(mb_substr($company, 0, 1)) }}</span>
         @endif
     </div>
 
