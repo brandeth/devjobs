@@ -13,6 +13,27 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    # Throwaway Postgres for `composer setup` (migrations run against it).
+    # The test suite itself uses in-memory SQLite, configured in phpunit.xml.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: devjobs
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: devjobs
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Real environment variables take precedence over .env (copied from .env.example).
+    env:
+      DB_PASSWORD: password
+
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -24,6 +45,7 @@ jobs:
         with:
           php-version: '8.6'
           tools: composer:v2
+          extensions: pdo_pgsql, pdo_sqlite
           coverage: none
 
       - name: Setup Node

@@ -1,0 +1,39 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+
+class DesignSystemPageTest extends TestCase
+{
+    public function test_design_system_page_shows_tokens_and_components(): void
+    {
+        $response = $this->get(route('design-system'));
+
+        $response->assertOk()
+            ->assertSee('Colors')
+            ->assertSee('#5964E0')
+            ->assertSee('text-preset-1')
+            ->assertSee('rounded-5xl')
+            ->assertSee('Senior Software Engineer')
+            ->assertSee('No jobs match your search.');
+
+        $this->assertSame(
+            11,
+            substr_count($response->getContent(), '<article'),
+            'Expected 5 standalone cards and 6 cards in the listing grid.',
+        );
+    }
+
+    public function test_design_system_page_has_an_appearance_switch_and_dark_cards(): void
+    {
+        $response = $this->get(route('design-system'));
+
+        $response->assertOk()
+            ->assertSee('data-appearance="light"', false)
+            ->assertSee('data-appearance="dark"', false)
+            ->assertSee('data-appearance="system"', false)
+            ->assertSee('dark:bg-very-dark-blue', false)
+            ->assertSee('dark:text-white', false);
+    }
+}

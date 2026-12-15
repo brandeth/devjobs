@@ -1,5 +1,7 @@
 # Design system
 
+**Live style guide:** open [`/design-system`](http://localhost:8000/design-system) while the app is running (`composer dev`). It shows every color, text preset, spacing step and radius, and the job listing components in their states. A Light / Dark / System switch in its header changes the appearance the same way Settings → Appearance does, so you can check both themes. The page is [`resources/views/design-system.blade.php`](../resources/views/design-system.blade.php), and its route is only registered outside production. When you add a token or component, add it to that page too. Write classes out in full there (for example `'bg-violet'`), because Tailwind can't detect class names built from pieces.
+
 The DevJobs design tokens live in the `@theme` block of [`resources/css/app.css`](../resources/css/app.css). Tailwind CSS v4 turns each token into utility classes, so use the classes in Blade views instead of hard-coding hex values or pixel sizes.
 
 Tailwind only outputs a token's CSS variable once a class or `var(--…)` in the source uses it, so an unused token won't appear in the built CSS.
@@ -98,6 +100,60 @@ Don't add named spacing tokens such as `--spacing-200`. They would clash with Ta
 - The design's 100px radius means "fully rounded". `rounded-full` does the same and stays fully round at any element height.
 - Corner and side variants work too: `rounded-t-xl`, `rounded-tl-5xl`, `rounded-s-md`.
 - Tailwind's `rounded-xs`, `rounded-lg`, `rounded-3xl` and `rounded-4xl` aren't part of the design scale, so don't use them on DevJobs pages. Flux components use some of them internally, which is fine.
+
+## Components
+
+### Job listing card — `<x-job-listing-card>`
+
+[`resources/views/components/job-listing-card.blade.php`](../resources/views/components/job-listing-card.blade.php)
+
+```blade
+<x-job-listing-card
+    title="Senior Software Engineer"
+    company="Scoot"
+    location="United Kingdom"
+    contract="Full Time"
+    :posted-at="now()->subHours(5)"
+    logo="/images/logos/scoot.svg"
+    logo-background="#E99210"
+    :href="route('jobs.show', $job)"
+/>
+```
+
+| Prop | Required | Notes |
+| --- | --- | --- |
+| `title` | yes | `text-preset-3`, `very-dark-blue` (`white` in dark mode). At most 2 lines; longer titles are cut off with "…" and the full title shows on hover (`title` attribute). |
+| `company` | yes | `text-preset-4`, `dark-grey` |
+| `location` | yes | `text-preset-5`, `violet` |
+| `contract` | yes | For example "Full Time" or "Part Time" |
+| `posted-at` | yes | A date renders as a short relative time ("5h ago", "1w ago") in a `<time>` element. A string is shown as is. |
+| `logo` | no | Image URL, centered in the 50×50 logo box. Without it, the company's first letter is shown. |
+| `logo-background` | no | Brand color behind the logo (defaults to `violet`) |
+| `href` | no | Makes the whole card a link. Only linked cards get the hover state (title turns `dark-grey`) and a violet focus outline. |
+
+Layout follows the design: a white (dark mode: `very-dark-blue`) `rounded-md` card with 32px side padding and a 50×50 `rounded-2xl` logo that sits half above the card (25px). The logo is followed by a 24px gap, then the details: 12px gaps within the meta block and 40px before the location. The details block always reserves room for a 2-line title (`min-h-31.5` = time 26 + 12 + title 2 × 25 + 12 + company 26 = 126px), so every card is the same height: 253px, or 278px including the logo overhang. That is 25px taller than the design's single-line card (228px). With a 1-line title, the spare space sits between the company and the location, so the title and company stay together. If you change the line heights of `text-preset-3` or `text-preset-4`, update that `min-h` too. A few geometry values (25px, 50px, 21px) aren't on the spacing scale. They use quarter-step classes (`mt-6.25`, `size-12.5`, `pb-5.25`) to match the design exactly. Extra classes passed to the component are merged onto the `<article>`.
+
+### Job listing — `<x-job-listing>`
+
+[`resources/views/components/job-listing.blade.php`](../resources/views/components/job-listing.blade.php)
+
+```blade
+<x-job-listing :jobs="$jobs" empty="No jobs match your search." />
+```
+
+Renders the jobs as a list of cards in a grid: 1 column on mobile, 2 from `md` (768px), 3 from `lg` (1024px). Gaps are 30px between columns and 40px between rows. Each job can be an array or an object, such as an Eloquent model, with `title`, `company`, `location`, `contract`, `posted_at`, and optionally `logo`, `logo_background` and `url`. With no jobs, it shows the `empty` message. The tablet and mobile layouts follow common defaults, since only the desktop design was provided.
+
+### Dark mode
+
+Components follow the app appearance: Flux's `@fluxAppearance` (in `partials/head`) puts a `dark` class on `<html>` based on the user's Settings → Appearance choice or their system theme, and `dark:` classes apply under it. On the job listing card, dark mode changes only two things (design: "Job Listing Card - Dark"):
+
+| Part | Light | Dark |
+| --- | --- | --- |
+| Card background | `white` | `very-dark-blue` |
+| Title | `very-dark-blue` | `white` |
+| Title on hover | `dark-grey` | `dark-grey` |
+
+The time, contract, company (`dark-grey`), location (`violet`) and logo colors are the same in both themes. Pages showing cards in dark mode use `midnight` as the background behind them.
 
 ## Adding or changing tokens
 
