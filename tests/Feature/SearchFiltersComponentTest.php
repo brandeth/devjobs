@@ -14,10 +14,19 @@ class SearchFiltersComponentTest extends TestCase
             ->assertSee('value=""', false)
             ->assertSee('placeholder="Filter by title, companies, expertise…"', false)
             ->assertSee('placeholder="Filter by location…"', false)
-            ->assertSee('Full Time Only')
+            ->assertSeeText('Full Time Only')
             ->assertSee('Search');
 
         $this->assertFalse($this->isFullTimeChecked((string) $view));
+    }
+
+    public function test_it_has_the_tablet_labels(): void
+    {
+        $view = $this->blade('<x-search-filters />');
+
+        $view->assertSee('data-tablet-placeholder="Filter by title…"', false)
+            ->assertSee('Full Time<span class="md:max-lg:hidden"> Only</span>', false)
+            ->assertSee('md:max-lg:px-3.5', false);
     }
 
     public function test_it_has_dark_mode_styles(): void

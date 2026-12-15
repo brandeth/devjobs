@@ -14,12 +14,13 @@
 <header {{ $attributes->class('relative px-6 md:px-10') }}>
     {{--
         Background: the shapes are 515×457, white at 8%, rotated around their top-left
-        corner. Left offsets are percentages of the 1440px design so they scale with the page.
+        corner. They sit at fixed pixel offsets from the left edge, as in both the desktop
+        and tablet designs, so on narrower screens the right-hand shape is out of view.
     --}}
     <div class="absolute inset-x-0 top-0 h-40 overflow-hidden bg-violet md:rounded-bl-[100px]" aria-hidden="true">
-        <div class="absolute -top-78.5 left-[60.08%] h-114.25 w-128.75 origin-top-left rotate-12 rounded-5xl bg-white/8"></div>
-        <div class="absolute -top-136 left-[2.54%] h-114.25 w-128.75 origin-top-left -rotate-35 rounded-5xl bg-white/8"></div>
-        <div class="absolute -top-37 left-[-20.1%] h-114.25 w-128.75 origin-top-left -rotate-35 rounded-5xl bg-white/8"></div>
+        <div class="absolute -top-78.5 left-216.25 h-114.25 w-128.75 origin-top-left rotate-12 rounded-5xl bg-white/8"></div>
+        <div class="absolute -top-136 left-9.25 h-114.25 w-128.75 origin-top-left -rotate-35 rounded-5xl bg-white/8"></div>
+        <div class="absolute -top-37 -left-72.5 h-114.25 w-128.75 origin-top-left -rotate-35 rounded-5xl bg-white/8"></div>
     </div>
 
     <div class="relative mx-auto flex max-w-277.5 flex-col gap-11 pt-11">

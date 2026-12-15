@@ -141,7 +141,7 @@ Layout follows the design: a white (dark mode: `very-dark-blue`) `rounded-md` ca
 <x-job-listing :jobs="$jobs" empty="No jobs match your search." />
 ```
 
-Renders the jobs as a list of cards in a grid: 1 column on mobile, 2 from `md` (768px), 3 from `lg` (1024px). Gaps are 30px between columns and 40px between rows. Each job can be an array or an object, such as an Eloquent model, with `title`, `company`, `location`, `contract`, `posted_at`, and optionally `logo`, `logo_background` and `url`. With no jobs, it shows the `empty` message. The tablet and mobile layouts follow common defaults, since only the desktop design was provided.
+Renders the jobs as a list of cards in a grid: 1 column on mobile, 2 from `md` (768px), 3 from `lg` (1024px). Rows are 40px apart. Columns are 10px apart on tablet (`gap-x-2.5`, from the tablet design) and 30px from `lg` (`lg:gap-x-7.5`). Each job can be an array or an object, such as an Eloquent model, with `title`, `company`, `location`, `contract`, `posted_at`, and optionally `logo`, `logo_background` and `url`. With no jobs, it shows the `empty` message. The desktop and tablet layouts follow their designs; the mobile layout is an assumption until its design is provided.
 
 ### Site header — `<x-site-header>`
 
@@ -153,7 +153,7 @@ Renders the jobs as a list of cards in a grid: 1 column on mobile, 2 from `md` (
 </x-site-header>
 ```
 
-The page header (design: "Header" on "Home - Desktop - Light"): a 160px (`h-40`) `violet` band with three rounded shapes in white at 8% (515×457, `rounded-5xl`, rotated 12° and -35°). From `md` up, its bottom-left corner is rounded by 100px (`rounded-bl-[100px]`; `rounded-bl-full` would give 160px on a band this tall). On top sit the white "devjobs" wordmark, linking home, and an `<x-theme-toggle>`, inside the 1110px content column (`max-w-277.5`), 44px from the top. Whatever is in the slot comes 44px below that row, so the 80px search filters hang 40px below the band, as designed. The band looks the same in both themes.
+The page header (design: "Header" on "Home - Desktop - Light" and "Home - Tablet - Light"): a 160px (`h-40`) `violet` band with three rounded shapes in white at 8% (515×457, `rounded-5xl`, rotated 12° and -35°). The shapes sit at fixed pixel offsets from the left edge (865px, 37px and -290px), as in both designs, so on tablet the right-hand one is out of view. From `md` up, its bottom-left corner is rounded by 100px (`rounded-bl-[100px]`; `rounded-bl-full` would give 160px on a band this tall). On top sit the white "devjobs" wordmark, linking home, and an `<x-theme-toggle>`, inside the 1110px content column (`max-w-277.5`, with 40px side padding on tablet), 44px from the top. Whatever is in the slot comes 44px below that row, so the 80px search filters hang 40px below the band, as designed. The band looks the same in both themes.
 
 The wordmark is text for now (32px bold Kumbh Sans); swap in the design's SVG logo when it's exported.
 
@@ -223,7 +223,18 @@ A GET form (`role="search"`) with three filters and a Search button. It submits 
 
 Because the fields fill themselves from the query string, the filters stay filled in after a search. Leaving out a prop or passing `null` both mean "use the query string"; pass `""` (or `:full-time="false"`) to force a field empty. Extra attributes, such as classes or `wire:` attributes, go on the `<form>`.
 
-Layout follows the design on desktop (`lg`, 1024px and up): a white `rounded-md` bar, 80px tall. The title field takes the free space; the location field is 300px wide (`w-75`); then come the "Full Time Only" checkbox and the button. 1px dividers in `dark-grey` at 20% (`border-dark-grey/20`) separate the three parts. Below 1024px, the parts stack with horizontal dividers, and below 640px (`sm`) the button moves under the checkbox at full width. Only the desktop design was provided, so these smaller layouts are assumptions.
+From `md` (768px) up, the filters are a white `rounded-md` bar, 80px tall. The title field takes the free space, then come the location field, the full-time checkbox and the button. 1px dividers in `dark-grey` at 20% (`border-dark-grey/20`) separate the three parts.
+
+| Part | Tablet (`md`, 768–1023px) | Desktop (`lg`, 1024px and up) |
+| --- | --- | --- |
+| Title field | 24px side padding, placeholder "Filter by title…" | 32px left / 24px right padding, placeholder "Filter by title, companies, expertise…" |
+| Location field | 216px wide (`md:w-54`), 24px side padding | 300px wide (`w-75`), 32px side padding |
+| Checkbox | "Full Time", 24px after the divider | "Full Time Only", 32px after the divider |
+| Button | 14px side padding (`md:max-lg:px-3.5`), 27px after the checkbox | 32px side padding, 32px after the checkbox |
+
+The shorter tablet placeholder comes from the input's `data-tablet-placeholder` attribute: a small script, output once per page, swaps it in while the viewport is 768–1023px wide. Without JavaScript the full placeholder shows, cut off with "…". "Only" is hidden on tablet with `md:max-lg:hidden`, so there the checkbox is labelled "Full Time" for everyone, screen readers included.
+
+Below 768px, the parts stack with horizontal dividers, and below 640px (`sm`) the button moves under the checkbox at full width. No mobile design has been provided yet, so this layout is an assumption.
 
 - **Fields:** `text-preset-4`, `very-dark-blue`. Placeholders are `very-dark-blue` at 50%, and the text cursor is `violet` (`caret-violet`). Each field has a visually hidden label for screen readers.
 - **Icons:** violet search (24×24) and location pin (17×24) icons, drawn as inline SVG in the component.
