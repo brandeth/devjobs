@@ -40,6 +40,19 @@
      */
     --spacing: 0.25rem;
 
+    /*
+     * DevJobs design tokens — radius
+     * Design → class: 0→rounded-none, 4→rounded-sm, 6→rounded-md, 12→rounded-xl,
+     * 16→rounded-2xl, 40→rounded-5xl, 100 (pill)→rounded-full
+     * sm/md/xl/2xl match Tailwind's defaults; they're pinned here so the design
+     * values don't change if Tailwind's defaults do. 5xl is new.
+     */
+    --radius-sm: 0.25rem; /* 4px */
+    --radius-md: 0.375rem; /* 6px */
+    --radius-xl: 0.75rem; /* 12px */
+    --radius-2xl: 1rem; /* 16px */
+    --radius-5xl: 2.5rem; /* 40px */
+
     /* DevJobs design tokens — typography (Kumbh Sans via --font-sans) */
     --text-preset-1: 1.75rem; /* 28px */
     --text-preset-1--line-height: 1.25;

@@ -81,8 +81,26 @@ In custom CSS, use Tailwind's `--spacing()` function, for example `margin-top: -
 
 Don't add named spacing tokens such as `--spacing-200`. They would clash with Tailwind's number scale: `p-200` would no longer mean 200 × 4px.
 
+## Radius
+
+| Design value | Class | Token |
+| --- | --- | --- |
+| 0px | `rounded-none` | none (built in) |
+| 4px | `rounded-sm` | `--radius-sm` |
+| 6px | `rounded-md` | `--radius-md` |
+| 12px | `rounded-xl` | `--radius-xl` |
+| 16px | `rounded-2xl` | `--radius-2xl` |
+| 40px | `rounded-5xl` | `--radius-5xl` (custom) |
+| 100px (pill) | `rounded-full` | none (built in) |
+
+- `sm`, `md`, `xl` and `2xl` already match Tailwind's defaults. They're declared in `app.css` anyway, so the design values stay put if Tailwind's defaults change. That has happened before: `rounded-sm` was 2px in Tailwind v3.
+- `rounded-5xl` is the only new token. It continues Tailwind's naming after `4xl` (32px).
+- The design's 100px radius means "fully rounded". `rounded-full` does the same and stays fully round at any element height.
+- Corner and side variants work too: `rounded-t-xl`, `rounded-tl-5xl`, `rounded-s-md`.
+- Tailwind's `rounded-xs`, `rounded-lg`, `rounded-3xl` and `rounded-4xl` aren't part of the design scale, so don't use them on DevJobs pages. Flux components use some of them internally, which is fine.
+
 ## Adding or changing tokens
 
-1. Edit the `@theme` block in `resources/css/app.css`. Colors use `--color-<name>`, text presets use `--text-<name>` with optional `--text-<name>--line-height` and `--text-<name>--font-weight`, and the spacing base unit is `--spacing`.
+1. Edit the `@theme` block in `resources/css/app.css`. Colors use `--color-<name>`, text presets use `--text-<name>` with optional `--text-<name>--line-height` and `--text-<name>--font-weight`, the spacing base unit is `--spacing`, and radii use `--radius-<name>`.
 2. To change fonts, update the `bunny()` call in `vite.config.js` and `--font-sans` in `app.css`.
 3. Run `npm run build` (or `npm run dev`) and update this document.
