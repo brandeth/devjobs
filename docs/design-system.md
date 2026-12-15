@@ -143,6 +143,35 @@ Layout follows the design: a white (dark mode: `very-dark-blue`) `rounded-md` ca
 
 Renders the jobs as a list of cards in a grid: 1 column on mobile, 2 from `md` (768px), 3 from `lg` (1024px). Gaps are 30px between columns and 40px between rows. Each job can be an array or an object, such as an Eloquent model, with `title`, `company`, `location`, `contract`, `posted_at`, and optionally `logo`, `logo_background` and `url`. With no jobs, it shows the `empty` message. The tablet and mobile layouts follow common defaults, since only the desktop design was provided.
 
+### Search filters — `<x-search-filters>`
+
+[`resources/views/components/search-filters.blade.php`](../resources/views/components/search-filters.blade.php)
+
+```blade
+<x-search-filters :action="route('home')" />
+```
+
+A GET form (`role="search"`) with three filters and a Search button. It submits `title`, `location` and `full_time` (`1` when checked), so a search is a shareable URL such as `/?title=engineer&full_time=1`.
+
+| Prop | Default | Notes |
+| --- | --- | --- |
+| `action` | current URL | Where the form submits |
+| `title` | `?title=` from the request | Value of the title field |
+| `location` | `?location=` from the request | Value of the location field |
+| `full-time` | `?full_time=` from the request | Whether "Full Time Only" is ticked |
+
+Because the fields fill themselves from the query string, the filters stay filled in after a search. Leaving out a prop or passing `null` both mean "use the query string"; pass `""` (or `:full-time="false"`) to force a field empty. Extra attributes, such as classes or `wire:` attributes, go on the `<form>`.
+
+Layout follows the design on desktop (`lg`, 1024px and up): a white `rounded-md` bar, 80px tall. The title field takes the free space; the location field is 300px wide (`w-75`); then come the "Full Time Only" checkbox and the button. 1px dividers in `dark-grey` at 20% (`border-dark-grey/20`) separate the three parts. Below 1024px, the parts stack with horizontal dividers, and below 640px (`sm`) the button moves under the checkbox at full width. Only the desktop design was provided, so these smaller layouts are assumptions.
+
+- **Fields:** `text-preset-4`, `very-dark-blue`. Placeholders are `very-dark-blue` at 50%, and the text cursor is `violet` (`caret-violet`). Each field has a visually hidden label for screen readers.
+- **Icons:** violet search (24×24) and location pin (17×24) icons, drawn as inline SVG in the component.
+- **Checkbox:** 24×24 `rounded-sm`, `very-dark-blue` at 10%. Checked: `violet` with a white tick. Hovering the checkbox or its label tints it `violet` at 25%.
+- **Button:** `violet`, `rounded-md`, 12px × 32px padding, `text-preset-4-bold` white. On hover it turns `light-violet`.
+- The checkbox and button show a violet focus outline for keyboard users. The text fields show the violet cursor when focused.
+
+The hover colors are assumptions too; the reference only showed the four desktop states. For dark mode, see below.
+
 ### Dark mode
 
 Components follow the app appearance: Flux's `@fluxAppearance` (in `partials/head`) puts a `dark` class on `<html>` based on the user's Settings → Appearance choice or their system theme, and `dark:` classes apply under it. On the job listing card, dark mode changes only two things (design: "Job Listing Card - Dark"):
@@ -154,6 +183,18 @@ Components follow the app appearance: Flux's `@fluxAppearance` (in `partials/hea
 | Title on hover | `dark-grey` | `dark-grey` |
 
 The time, contract, company (`dark-grey`), location (`violet`) and logo colors are the same in both themes. Pages showing cards in dark mode use `midnight` as the background behind them.
+
+On the search filters (design: "Search Filters - Dark"):
+
+| Part | Light | Dark |
+| --- | --- | --- |
+| Bar background | `white` | `very-dark-blue` |
+| Typed text | `very-dark-blue` | `white` |
+| Placeholders | `very-dark-blue` at 50% | `white` at 50% |
+| Checkbox (unchecked) | `very-dark-blue` at 10% | `white` at 10% |
+| "Full Time Only" label | `very-dark-blue` | `white` |
+
+The icons, dividers, text cursor, checked checkbox, hover tint and button are the same in both themes.
 
 ## Adding or changing tokens
 

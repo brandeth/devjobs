@@ -209,6 +209,31 @@
                     <hr class="border-very-dark-blue/15 dark:border-white/15">
                 </div>
 
+                <div id="search-filters" class="flex scroll-mt-6 flex-col gap-6">
+                    <div class="flex flex-col gap-2">
+                        <h3 class="text-preset-3"><code>&lt;x-search-filters&gt;</code></h3>
+                        <p class="text-preset-4 text-dark-grey">One row from 1024px, stacked below. Type in the fields or tick the checkbox to try the states. Submitting reloads this page with the filters in the URL.</p>
+                    </div>
+                    <div class="flex flex-col gap-10 rounded-md bg-light-grey p-8 dark:bg-midnight">
+                        <figure class="flex flex-col gap-3">
+                            <x-search-filters title="" location="" :full-time="false" action="#search-filters" />
+                            <figcaption class="text-preset-5 text-dark-grey">Default (placeholders)</figcaption>
+                        </figure>
+                        <figure class="flex flex-col gap-3">
+                            <x-search-filters title="Software Engineer" location="" :full-time="false" action="#search-filters" />
+                            <figcaption class="text-preset-5 text-dark-grey">Title filled in</figcaption>
+                        </figure>
+                        <figure class="flex flex-col gap-3">
+                            <x-search-filters title="" location="New York" :full-time="false" action="#search-filters" />
+                            <figcaption class="text-preset-5 text-dark-grey">Location filled in</figcaption>
+                        </figure>
+                        <figure class="flex flex-col gap-3">
+                            <x-search-filters title="" location="" :full-time="true" action="#search-filters" />
+                            <figcaption class="text-preset-5 text-dark-grey">Full time checked</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
                 <div class="flex flex-col gap-6">
                     <div class="flex flex-col gap-2">
                         <h3 class="text-preset-3"><code>&lt;x-job-listing-card&gt;</code></h3>

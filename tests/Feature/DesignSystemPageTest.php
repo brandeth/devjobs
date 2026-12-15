@@ -36,4 +36,13 @@ class DesignSystemPageTest extends TestCase
             ->assertSee('dark:bg-very-dark-blue', false)
             ->assertSee('dark:text-white', false);
     }
+
+    public function test_design_system_page_shows_the_search_filter_states(): void
+    {
+        $content = $this->get(route('design-system'))->assertOk()->getContent();
+
+        $this->assertSame(4, substr_count($content, 'role="search"'));
+        $this->assertStringContainsString('value="Software Engineer"', $content);
+        $this->assertStringContainsString('value="New York"', $content);
+    }
 }
