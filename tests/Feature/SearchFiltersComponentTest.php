@@ -24,9 +24,25 @@ class SearchFiltersComponentTest extends TestCase
     {
         $view = $this->blade('<x-search-filters />');
 
-        $view->assertSee('data-tablet-placeholder="Filter by title…"', false)
+        $view->assertSee('data-short-placeholder="Filter by title…"', false)
             ->assertSee('Full Time<span class="md:max-lg:hidden"> Only</span>', false)
             ->assertSee('md:max-lg:px-3.5', false);
+    }
+
+    public function test_it_has_the_mobile_filter_dialog(): void
+    {
+        $html = (string) $this->blade('<x-search-filters />');
+
+        $this->assertStringContainsString('aria-label="More filters"', $html);
+        $this->assertStringContainsString('data-search-filters-open', $html);
+        $this->assertSame(2, substr_count($html, 'type="submit"'), 'Expected the mobile icon button and the Search button.');
+
+        // Location and full time live in the dialog, so each field exists only once.
+        $dialog = substr($html, strpos($html, '<dialog'), strpos($html, '</dialog>') - strpos($html, '<dialog'));
+        $this->assertStringContainsString('name="location"', $dialog);
+        $this->assertStringContainsString('name="full_time"', $dialog);
+        $this->assertStringContainsString('md:contents', $dialog);
+        $this->assertSame(1, substr_count($html, 'name="location"'));
     }
 
     public function test_it_has_dark_mode_styles(): void

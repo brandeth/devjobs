@@ -141,7 +141,7 @@ Layout follows the design: a white (dark mode: `very-dark-blue`) `rounded-md` ca
 <x-job-listing :jobs="$jobs" empty="No jobs match your search." />
 ```
 
-Renders the jobs as a list of cards in a grid: 1 column on mobile, 2 from `md` (768px), 3 from `lg` (1024px). Rows are 40px apart. Columns are 10px apart on tablet (`gap-x-2.5`, from the tablet design) and 30px from `lg` (`lg:gap-x-7.5`). Each job can be an array or an object, such as an Eloquent model, with `title`, `company`, `location`, `contract`, `posted_at`, and optionally `logo`, `logo_background` and `url`. With no jobs, it shows the `empty` message. The desktop and tablet layouts follow their designs; the mobile layout is an assumption until its design is provided.
+Renders the jobs as a list of cards in a grid: 1 column on mobile, 2 from `md` (768px), 3 from `lg` (1024px). Rows are 24px apart on mobile and 40px from `md` (`gap-y-6 md:gap-y-10`). Columns are 10px apart on tablet (`gap-x-2.5`, from the tablet design) and 30px from `lg` (`lg:gap-x-7.5`). Each job can be an array or an object, such as an Eloquent model, with `title`, `company`, `location`, `contract`, `posted_at`, and optionally `logo`, `logo_background` and `url`. With no jobs, it shows the `empty` message. All three layouts follow their designs.
 
 ### Site header — `<x-site-header>`
 
@@ -153,7 +153,7 @@ Renders the jobs as a list of cards in a grid: 1 column on mobile, 2 from `md` (
 </x-site-header>
 ```
 
-The page header (design: "Header" on "Home - Desktop - Light" and "Home - Tablet - Light"): a 160px (`h-40`) `violet` band with three rounded shapes in white at 8% (515×457, `rounded-5xl`, rotated 12° and -35°). The shapes sit at fixed pixel offsets from the left edge (865px, 37px and -290px), as in both designs, so on tablet the right-hand one is out of view. From `md` up, its bottom-left corner is rounded by 100px (`rounded-bl-[100px]`; `rounded-bl-full` would give 160px on a band this tall). On top sit the white "devjobs" wordmark, linking home, and an `<x-theme-toggle>`, inside the 1110px content column (`max-w-277.5`, with 40px side padding on tablet), 44px from the top. Whatever is in the slot comes 44px below that row, so the 80px search filters hang 40px below the band, as designed. The band looks the same in both themes.
+The page header (design: "Header" on the desktop, tablet and mobile home designs): a `violet` band, 136px tall on mobile (`h-34`) and 160px from `md` (`md:h-40`), with three rounded shapes in white at 8% (515×457, `rounded-5xl`, rotated 12° and -35°). The shapes sit at fixed pixel offsets from the left edge (865px, 37px and -290px), as in both designs, so on tablet and mobile the right-hand one is out of view. On mobile the two left shapes sit 75px higher, as in the mobile design. From `md` up, its bottom-left corner is rounded by 100px (`rounded-bl-[100px]`; `rounded-bl-full` would give 160px on a band this tall). On top sit the white "devjobs" wordmark, linking home, and an `<x-theme-toggle>`, inside the 1110px content column (`max-w-277.5`, with 40px side padding on tablet), 44px from the top (32px on mobile, with 24px side padding). Whatever is in the slot comes 44px below that row (32px on mobile), so the 80px search filters hang 40px below the band, as designed. The band looks the same in both themes.
 
 The wordmark is text for now (32px bold Kumbh Sans); swap in the design's SVG logo when it's exported.
 
@@ -232,9 +232,17 @@ From `md` (768px) up, the filters are a white `rounded-md` bar, 80px tall. The t
 | Checkbox | "Full Time", 24px after the divider | "Full Time Only", 32px after the divider |
 | Button | 14px side padding (`md:max-lg:px-3.5`), 27px after the checkbox | 32px side padding, 32px after the checkbox |
 
-The shorter tablet placeholder comes from the input's `data-tablet-placeholder` attribute: a small script, output once per page, swaps it in while the viewport is 768–1023px wide. Without JavaScript the full placeholder shows, cut off with "…". "Only" is hidden on tablet with `md:max-lg:hidden`, so there the checkbox is labelled "Full Time" for everyone, screen readers included.
+The shorter placeholder comes from the input's `data-short-placeholder` attribute: a small script, output once per page, swaps it in below 1024px (tablet and mobile). Without JavaScript the full placeholder shows, cut off with "…". "Only" is hidden on tablet with `md:max-lg:hidden`, so there the checkbox is labelled "Full Time" for everyone, screen readers included.
 
-Below 768px, the parts stack with horizontal dividers, and below 640px (`sm`) the button moves under the checkbox at full width. No mobile design has been provided yet, so this layout is an assumption.
+On mobile (below 768px, design "Home - Mobile - Light") the bar is still 80px tall, with 16px padding, but holds only:
+
+- the title field, without its icon, placeholder "Filter by title…";
+- a 20×20 filter icon button ("More filters"), `dark-grey` (white in dark mode), `violet` on hover. Its tap area is extended to 44×44;
+- 24px later, a 48×48 `violet` `rounded-md` Search button with a white search icon (`light-violet` on hover).
+
+The filter button opens a modal `<dialog>` with the location field, a divider, the "Full Time Only" checkbox and a full-width Search button. It's up to 327px wide (24px from the screen edges), white (`very-dark-blue` in dark mode) and `rounded-md`, over a `black` at 50% backdrop. Escape or a tap outside closes it, and it closes by itself if the screen grows to 768px or more. The mobile design doesn't show this dialog, so its look is an assumption.
+
+From `md` up, the same `<dialog>` gets `display: contents`, so its location field, checkbox and button are laid out inline in the bar. Each field exists only once in the form, whatever the screen size.
 
 - **Fields:** `text-preset-4`, `very-dark-blue`. Placeholders are `very-dark-blue` at 50%, and the text cursor is `violet` (`caret-violet`). Each field has a visually hidden label for screen readers.
 - **Icons:** violet search (24×24) and location pin (17×24) icons, drawn as inline SVG in the component.
