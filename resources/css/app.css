@@ -32,6 +32,14 @@
     --color-violet: #5964e0;
     --color-light-violet: #939bf4;
 
+    /*
+     * DevJobs design tokens — spacing
+     * Base unit 4px: every spacing utility is a multiple of it (p-2 = 8px).
+     * Design scale → class number: 0→0, 4→1, 6→1.5, 8→2, 10→2.5, 12→3, 16→4,
+     * 24→6, 30→7.5, 32→8, 40→10, 44→11, 48→12, 56→14 (see docs/design-system.md)
+     */
+    --spacing: 0.25rem;
+
     /* DevJobs design tokens — typography (Kumbh Sans via --font-sans) */
     --text-preset-1: 1.75rem; /* 28px */
     --text-preset-1--line-height: 1.25;

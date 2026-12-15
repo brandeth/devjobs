@@ -54,8 +54,35 @@ Each preset class sets font size, line height and font weight together:
 
 To override part of a preset, add the utility next to it. It takes precedence: `text-preset-3 font-medium`, `text-preset-4 leading-tight`.
 
+## Spacing
+
+Spacing is based on a 4px unit, set as `--spacing: 0.25rem`. Every Tailwind spacing class (`p-*`, `m-*`, `gap-*`, `space-*`, `inset-*`, `w-*`, `h-*` and so on) is a multiple of it: the class number × 4px. So the design's scale doesn't need named tokens; use the class number from this table:
+
+| Design value | Class number | Example classes |
+| --- | --- | --- |
+| 0px | `0` | `p-0`, `gap-0` |
+| 4px | `1` | `p-1`, `gap-1` |
+| 6px | `1.5` | `gap-1.5` |
+| 8px | `2` | `p-2`, `gap-2` |
+| 10px | `2.5` | `py-2.5` |
+| 12px | `3` | `gap-3` |
+| 16px | `4` | `p-4`, `gap-4` |
+| 24px | `6` | `px-6`, `mb-6` |
+| 30px | `7.5` | `gap-7.5` |
+| 32px | `8` | `p-8`, `mt-8` |
+| 40px | `10` | `py-10` |
+| 44px | `11` | `mt-11` |
+| 48px | `12` | `py-12`, `gap-12` |
+| 56px | `14` | `px-14` |
+
+Stick to these values so layouts match the design. Other numbers work in Tailwind (`p-5` = 20px), but they aren't in the design scale.
+
+In custom CSS, use Tailwind's `--spacing()` function, for example `margin-top: --spacing(6);` for 24px.
+
+Don't add named spacing tokens such as `--spacing-200`. They would clash with Tailwind's number scale: `p-200` would no longer mean 200 × 4px.
+
 ## Adding or changing tokens
 
-1. Edit the `@theme` block in `resources/css/app.css`. Colors use `--color-<name>`, and text presets use `--text-<name>` with optional `--text-<name>--line-height` and `--text-<name>--font-weight`.
+1. Edit the `@theme` block in `resources/css/app.css`. Colors use `--color-<name>`, text presets use `--text-<name>` with optional `--text-<name>--line-height` and `--text-<name>--font-weight`, and the spacing base unit is `--spacing`.
 2. To change fonts, update the `bunny()` call in `vite.config.js` and `--font-sans` in `app.css`.
 3. Run `npm run build` (or `npm run dev`) and update this document.
