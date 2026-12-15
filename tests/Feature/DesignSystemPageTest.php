@@ -25,14 +25,14 @@ class DesignSystemPageTest extends TestCase
         );
     }
 
-    public function test_design_system_page_has_an_appearance_switch_and_dark_cards(): void
+    public function test_design_system_page_has_a_theme_toggle_and_dark_cards(): void
     {
         $response = $this->get(route('design-system'));
 
+        $this->assertSame(2, preg_match_all('/<button[^>]*\\bdata-theme-toggle\\b/', $response->getContent()), 'Expected the header toggle and the showcase toggle.');
+
         $response->assertOk()
-            ->assertSee('data-appearance="light"', false)
-            ->assertSee('data-appearance="dark"', false)
-            ->assertSee('data-appearance="system"', false)
+            ->assertSee('role="switch"', false)
             ->assertSee('dark:bg-very-dark-blue', false)
             ->assertSee('dark:text-white', false);
     }
