@@ -14,7 +14,7 @@
 ])
 
 @if (count($jobs))
-    <ul {{ $attributes->class('grid gap-x-2.5 gap-y-10 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-7.5') }}>
+    <ul {{ $attributes->class('grid gap-x-2.5 gap-y-6 md:grid-cols-2 md:gap-y-10 lg:grid-cols-3 lg:gap-x-7.5') }}>
         @foreach ($jobs as $job)
             <li class="flex flex-col">
                 <x-job-listing-card
