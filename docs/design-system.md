@@ -143,6 +143,31 @@ Layout follows the design: a white (dark mode: `very-dark-blue`) `rounded-md` ca
 
 Renders the jobs as a list of cards in a grid: 1 column on mobile, 2 from `md` (768px), 3 from `lg` (1024px). Gaps are 30px between columns and 40px between rows. Each job can be an array or an object, such as an Eloquent model, with `title`, `company`, `location`, `contract`, `posted_at`, and optionally `logo`, `logo_background` and `url`. With no jobs, it shows the `empty` message. The tablet and mobile layouts follow common defaults, since only the desktop design was provided.
 
+### Button — `<x-button>`
+
+[`resources/views/components/button.blade.php`](../resources/views/components/button.blade.php)
+
+```blade
+<x-button>Load More</x-button>
+<x-button type="submit">Search</x-button>
+<x-button variant="secondary" :href="$job->company_url">Company Site</x-button>
+```
+
+| Variant | Design | Default | Hover |
+| --- | --- | --- | --- |
+| `primary` (default) | Button Style 1 | `violet`, white text | `light-violet` |
+| `secondary` | Button Style 2 | `violet` at 10%, `violet` text | `violet` at 35% |
+| `secondary` in dark mode | Button Style 3 | `white` at 10%, white text | `white` at 25% |
+
+Both use `text-preset-4-bold` and `rounded-md`, with the design's padding: 12px × 32px for primary (44px tall) and 14px × 20px for secondary (48px tall). The design names the second state "Active"; it's used as the hover state here.
+
+- With `href`, it renders a link (`<a>`); otherwise a `<button>`. Buttons default to `type="button"`, so pass `type="submit"` inside forms.
+- Extra attributes and classes are merged onto the element, for example `class="w-full"`.
+- An unknown `variant` throws an error, so typos show up right away.
+- Keyboard focus shows a 2px violet outline.
+
+White text on `light-violet` (the primary hover) is only about 2.6:1 contrast. That's what the design specifies; it's acceptable for a brief hover state but don't use `light-violet` as a resting button color.
+
 ### Search filters — `<x-search-filters>`
 
 [`resources/views/components/search-filters.blade.php`](../resources/views/components/search-filters.blade.php)
@@ -167,7 +192,7 @@ Layout follows the design on desktop (`lg`, 1024px and up): a white `rounded-md`
 - **Fields:** `text-preset-4`, `very-dark-blue`. Placeholders are `very-dark-blue` at 50%, and the text cursor is `violet` (`caret-violet`). Each field has a visually hidden label for screen readers.
 - **Icons:** violet search (24×24) and location pin (17×24) icons, drawn as inline SVG in the component.
 - **Checkbox:** 24×24 `rounded-sm`, `very-dark-blue` at 10%. Checked: `violet` with a white tick. Hovering the checkbox or its label tints it `violet` at 25%.
-- **Button:** `violet`, `rounded-md`, 12px × 32px padding, `text-preset-4-bold` white. On hover it turns `light-violet`.
+- **Button:** a primary `<x-button type="submit">`.
 - The checkbox and button show a violet focus outline for keyboard users. The text fields show the violet cursor when focused.
 
 The hover colors are assumptions too; the reference only showed the four desktop states. For dark mode, see below.
@@ -195,6 +220,8 @@ On the search filters (design: "Search Filters - Dark"):
 | "Full Time Only" label | `very-dark-blue` | `white` |
 
 The icons, dividers, text cursor, checked checkbox, hover tint and button are the same in both themes.
+
+On buttons, only the `secondary` variant changes in dark mode (see [Button](#button--x-button)); `primary` is the same in both themes.
 
 ## Adding or changing tokens
 

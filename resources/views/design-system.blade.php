@@ -209,6 +209,23 @@
                     <hr class="border-very-dark-blue/15 dark:border-white/15">
                 </div>
 
+                <div id="buttons" class="flex scroll-mt-6 flex-col gap-6">
+                    <div class="flex flex-col gap-2">
+                        <h3 class="text-preset-3"><code>&lt;x-button&gt;</code></h3>
+                        <p class="text-preset-4 text-dark-grey">Hover or tab to the buttons to see the hover and focus states. In dark mode, the secondary button turns white (Button Style 3).</p>
+                    </div>
+                    <div class="grid gap-8 rounded-md bg-light-grey p-8 sm:grid-cols-2 dark:bg-midnight">
+                        <figure class="flex flex-col items-start gap-3 rounded-md bg-white p-8 dark:bg-very-dark-blue">
+                            <x-button>Load More</x-button>
+                            <figcaption class="text-preset-5 text-dark-grey"><code>variant="primary"</code> (default): Button Style 1</figcaption>
+                        </figure>
+                        <figure class="flex flex-col items-start gap-3 rounded-md bg-white p-8 dark:bg-very-dark-blue">
+                            <x-button variant="secondary" href="#buttons">Company Site</x-button>
+                            <figcaption class="text-preset-5 text-dark-grey"><code>variant="secondary"</code> as a link: Button Style 2, or 3 in dark mode</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
                 <div id="search-filters" class="flex scroll-mt-6 flex-col gap-6">
                     <div class="flex flex-col gap-2">
                         <h3 class="text-preset-3"><code>&lt;x-search-filters&gt;</code></h3>
