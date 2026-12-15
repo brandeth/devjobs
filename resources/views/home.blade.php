@@ -1,13 +1,16 @@
 {{--
-    Home page (design: "Home - Desktop - Light").
+    Home page (designs: "Home - Desktop - Light" and "Home - Tablet - Light").
 
     Header with search filters, then the job listings grid and a Load More button.
     Data comes from HomeController: $jobs (already filtered and limited) and
     $loadMoreUrl (null when every matching job is shown).
 
-    Layout on desktop: the 1110px content column is centered; the grid starts 80px
-    below the search filters, Load More sits 56px below the grid, and 104px of space
-    follows it. The page is light-grey, or midnight in dark mode.
+    Desktop (lg): the 1110px content column is centered; the grid starts 80px below the
+    search filters, and 104px of space follows Load More.
+    Tablet (md): the grid has 29px side margins (710px wide at 768px, so slightly wider
+    than the header's 689px, as designed), starts 45px below the search filters, and
+    65px of space follows Load More.
+    Load More always sits 56px below the grid. The page is light-grey, or midnight in dark mode.
 --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -19,7 +22,7 @@
             <x-search-filters :action="route('home')" />
         </x-site-header>
 
-        <main class="px-6 pt-20 pb-26 md:px-10">
+        <main class="px-6 pt-11.25 pb-16.25 md:px-7.25 lg:px-10 lg:pt-20 lg:pb-26">
             <h1 class="sr-only">Developer jobs</h1>
 
             <div class="mx-auto flex max-w-277.5 flex-col items-center gap-14">
