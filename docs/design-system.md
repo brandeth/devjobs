@@ -167,6 +167,8 @@ The page header (design: "Header" on the desktop, tablet and mobile home designs
 
 The wordmark is text for now (32px bold Kumbh Sans); swap in the design's SVG logo when it's exported.
 
+Before the theme toggle sit account links, which aren't in the designs: **Log in** (white `text-preset-4-bold`) and a **Sign up** button (32px tall, white with `violet` text) for guests, or **Dashboard** when signed in. On mobile there's no room for text, so one 24px account icon links to the login page or the dashboard. Everything stays 32px tall or less, so the row keeps its designed height. Pass `:account-links="false"` to leave them out, as the account pages do.
+
 ### Theme toggle — `<x-theme-toggle>`
 
 [`resources/views/components/theme-toggle.blade.php`](../resources/views/components/theme-toggle.blade.php)
@@ -261,6 +263,50 @@ From `md` up, the same `<dialog>` gets `display: contents`, so its location fiel
 - The checkbox and button show a violet focus outline for keyboard users. The text fields show the violet cursor when focused.
 
 The hover colors are assumptions too; the reference only showed the four desktop states. For dark mode, see below.
+
+### Form field — `<x-form-field>`
+
+[`resources/views/components/form-field.blade.php`](../resources/views/components/form-field.blade.php)
+
+```blade
+<x-form-field name="email" type="email" label="Email address" required autocomplete="email" />
+<x-form-field name="password" type="password" label="Password" viewable />
+```
+
+A label (`text-preset-5`), a 48px input and the field's first validation error, for the account pages (not in the designs). The input is white with a `very-dark-blue` 15% border, `rounded-md`, `text-preset-4` and a `violet` cursor. When focused, the border turns `violet` with a soft violet ring. With an error, the border and message are red. In dark mode the input is `midnight`, with a white 15% border.
+
+- The value comes back from `old()` after a failed submit, except for passwords.
+- `viewable` adds a Show/Hide button (`text-preset-5`, `violet`) inside password fields.
+- An `aside` slot sits at the right of the label row, such as "Forgot password?".
+- `type="textarea"` gives a multi-line box (pass `rows`), and `type="select"` a dropdown with a violet chevron, whose `<option>`s are the slot.
+- `wire:model` and other attributes go on the control, so it works in Livewire forms too.
+- Hints and errors are linked to the input with `aria-describedby`, and an error sets `aria-invalid`.
+
+Red isn't a design token yet: the error state uses Tailwind's `red-500` (border) and `red-600` / `red-400` (text). Add a token if a design ever specifies it.
+
+### Checkbox — `<x-checkbox>`
+
+[`resources/views/components/checkbox.blade.php`](../resources/views/components/checkbox.blade.php)
+
+```blade
+<x-checkbox name="remember" label="Remember me" :checked="old('remember')" />
+```
+
+The search filters' checkbox as a component (24×24, `violet` when checked), with a regular `text-preset-4` label.
+
+### Account pages
+
+Log in, sign up, forgot and reset password, confirm password, verify email and the two-factor challenge share [`layouts/auth/simple`](../resources/views/layouts/auth/simple.blade.php). None of them is in the designs. The `<x-site-header>` band, without account links, has the page's card hanging over it, as the company card does on job pages. The card is white (`very-dark-blue` in dark mode), 460px wide at most (`max-w-115`), with 24px padding on mobile and 40px from `md`. Inside, `<x-auth-header>` shows a `text-preset-1` title over `text-preset-4` grey text, then `<x-form-field>`s, a full-width `<x-button>`, and a centered line linking to the other page.
+
+### Dashboard
+
+The employer dashboard and the settings pages share [`layouts/app`](../resources/views/layouts/app.blade.php), and none of them is in the designs. It's the `<x-site-header>` band with [`<x-dashboard-menu>`](../resources/views/components/dashboard-menu.blade.php) in its `menu` slot, and the page on a white card hanging over the band, like the account pages.
+
+- **Card width:** the full 1110px column for lists and settings, or the job page's 730px for forms (`#[Layout('layouts::app', ['width' => 'narrow'])]`).
+- **Menu:** from `md`, the menu shows "Your jobs" and "Company" (white `text-preset-4-bold`, the current page underlined), the theme toggle, and a 32px white avatar with the user's initials in `violet`. The avatar opens an account menu: name and email, View job board, Settings and Log out. On mobile the page links move into that menu.
+- **Your jobs:** rows in the job cards' style (time • contract, `text-preset-3` title, `violet` location), with secondary Edit and Delete buttons. Empty states are dashed boxes with a company logo, a short line and a primary button.
+- **Company:** a live preview of the job page's company card above the form.
+- **Settings:** violet tabs on the left (`violet` at 10% for the current page). Their forms are still Flux components, in the Flux accent violet.
 
 ### Dark mode
 

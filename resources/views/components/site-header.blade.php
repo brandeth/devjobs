@@ -16,7 +16,15 @@
     and a "Sign up" button, signed-in users a "Dashboard" link. On mobile there's no
     room for text, so a single account icon links to the login page or the dashboard.
     They're all 32px tall or less, so the logo row keeps the designed height.
+    Pass :account-links="false" to leave them out (the sign-in and sign-up pages do).
+    A `menu` slot replaces them and the theme toggle, for the dashboard's navigation
+    (see <x-dashboard-menu>, which places the toggle itself).
 --}}
+@props([
+    'accountLinks' => true,
+    'menu' => null,
+])
+
 <header {{ $attributes->class('relative px-6 md:px-10') }}>
     {{--
         Background: the shapes are 515×457, white at 8%, rotated around their top-left
@@ -36,6 +44,9 @@
                 devjobs
             </a>
             <div class="flex items-center gap-6 md:gap-8">
+                @if ($menu)
+                {{ $menu }}
+                @elseif ($accountLinks)
                 @php
                     $link = 'rounded-sm text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
                     $button = 'inline-flex h-8 items-center rounded-md bg-white px-4 text-violet transition-colors hover:bg-light-grey focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
@@ -62,8 +73,11 @@
                         @endif
                     @endauth
                 </nav>
+                @endif
 
-                <x-theme-toggle />
+                @unless ($menu)
+                    <x-theme-toggle />
+                @endunless
             </div>
         </div>
 

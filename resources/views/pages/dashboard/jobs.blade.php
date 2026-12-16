@@ -11,8 +11,10 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 /*
- * The dashboard home: the signed-in user's posted jobs, newest first, with links to
- * post, edit, view and delete them. Without a company, it points to the company page.
+ * The dashboard home (not in the designs): the signed-in user's posted jobs, newest
+ * first, with links to post, edit, view and delete them. Without a company, it points
+ * to the company page. Rows look like the job cards: time and contract, title, and the
+ * location in violet.
  */
 new #[Title('Your jobs')] class extends Component {
     use WithPagination;
@@ -49,78 +51,87 @@ new #[Title('Your jobs')] class extends Component {
     }
 }; ?>
 
-<section class="w-full">
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <flux:heading size="xl" level="1">{{ __('Your jobs') }}</flux:heading>
-            <flux:subheading size="lg">
-                {{ $this->company ? __('Jobs posted by :company', ['company' => $this->company->name]) : __('Post jobs for your company') }}
-            </flux:subheading>
-        </div>
+@php
+    $link = 'rounded-sm font-bold text-violet transition-colors hover:text-light-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet dark:text-light-violet dark:hover:text-white';
+@endphp
+
+<div class="flex flex-col gap-8">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+        <x-auth-header
+            :title="__('Your jobs')"
+            :description="$this->company ? __('Jobs posted by :company', ['company' => $this->company->name]) : __('Post jobs for your company')"
+        />
 
         @if ($this->company)
-            <flux:button variant="primary" icon="plus" :href="route('dashboard.jobs.create')" wire:navigate data-test="post-job-button">
-                {{ __('Post a job') }}
-            </flux:button>
+            <x-button :href="route('dashboard.jobs.create')" class="max-sm:w-full" wire:navigate data-test="post-job-button">{{ __('Post a job') }}</x-button>
         @endif
     </div>
 
-    <flux:separator variant="subtle" class="mb-6" />
-
-    @if (session('status'))
-        <flux:callout variant="success" icon="check-circle" :heading="session('status')" class="mb-6" />
-    @endif
+    <x-auth-session-status :status="session('status')" />
 
     @if (! $this->company)
-        <flux:callout icon="building-office" :heading="__('Set up your company first')">
-            <flux:callout.text>{{ __('Your jobs are listed under your company, with its name, website and logo.') }}</flux:callout.text>
-            <x-slot name="actions">
-                <flux:button variant="primary" :href="route('dashboard.company')" wire:navigate>{{ __('Set up company') }}</flux:button>
-            </x-slot>
-        </flux:callout>
+        <div class="flex flex-col items-center gap-6 rounded-md border-2 border-dashed border-very-dark-blue/15 px-6 py-12 text-center dark:border-white/15">
+            <x-company-logo company="?" class="size-12.5 rounded-2xl" />
+            <div class="flex flex-col gap-2">
+                <h2 class="text-preset-3 text-very-dark-blue dark:text-white">{{ __('Set up your company first') }}</h2>
+                <p class="max-w-100 text-preset-4 text-dark-grey">{{ __('Your jobs are listed under your company, with its name, website and logo.') }}</p>
+            </div>
+            <x-button :href="route('dashboard.company')" wire:navigate>{{ __('Set up company') }}</x-button>
+        </div>
     @elseif ($this->jobs->isEmpty())
-        <flux:callout icon="briefcase" :heading="__('No jobs yet')">
-            <flux:callout.text>{{ __('Jobs you post appear on the home page straight away.') }}</flux:callout.text>
-        </flux:callout>
+        <div class="flex flex-col items-center gap-6 rounded-md border-2 border-dashed border-very-dark-blue/15 px-6 py-12 text-center dark:border-white/15">
+            <x-company-logo :company="$this->company->name" :logo="$this->company->logo_url" :background="$this->company->logo_background" class="size-12.5 rounded-2xl" />
+            <div class="flex flex-col gap-2">
+                <h2 class="text-preset-3 text-very-dark-blue dark:text-white">{{ __('No jobs yet') }}</h2>
+                <p class="max-w-100 text-preset-4 text-dark-grey">{{ __('Jobs you post appear on the home page straight away.') }}</p>
+            </div>
+            <x-button :href="route('dashboard.jobs.create')" wire:navigate>{{ __('Post your first job') }}</x-button>
+        </div>
     @else
-        <flux:table :paginate="$this->jobs">
-            <flux:table.columns>
-                <flux:table.column>{{ __('Job') }}</flux:table.column>
-                <flux:table.column class="max-md:hidden">{{ __('Contract') }}</flux:table.column>
-                <flux:table.column class="max-sm:hidden">{{ __('Posted') }}</flux:table.column>
-                <flux:table.column><span class="sr-only">{{ __('Actions') }}</span></flux:table.column>
-            </flux:table.columns>
+        <ul class="flex flex-col divide-y divide-very-dark-blue/10 border-y border-very-dark-blue/10 dark:divide-white/10 dark:border-white/10">
+            @foreach ($this->jobs as $job)
+                <li wire:key="job-{{ $job->id }}" class="flex flex-col gap-6 py-6 md:flex-row md:items-center md:justify-between md:gap-10">
+                    <div class="flex min-w-0 flex-col gap-2">
+                        <p class="flex items-center gap-3 text-preset-4 text-dark-grey">
+                            <time datetime="{{ $job->posted_at->toIso8601String() }}" title="{{ $job->posted_at->toDayDateTimeString() }}">{{ $job->posted_at->diffForHumans(short: true) }}</time>
+                            <span class="size-1 rounded-full bg-dark-grey" aria-hidden="true"></span>
+                            <span>{{ $job->contract->label() }}</span>
+                        </p>
+                        <h2 class="text-preset-3 text-very-dark-blue dark:text-white">
+                            <a href="{{ route('jobs.show', $job) }}" class="rounded-sm transition-colors hover:text-dark-grey focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet">{{ $job->title }}</a>
+                        </h2>
+                        <p class="text-preset-5 text-violet dark:text-light-violet">{{ $job->location }}</p>
+                    </div>
 
-            <flux:table.rows>
-                @foreach ($this->jobs as $job)
-                    <flux:table.row :key="$job->id">
-                        <flux:table.cell class="whitespace-normal">
-                            <flux:link :href="route('jobs.show', $job)" variant="ghost" class="font-medium">{{ $job->title }}</flux:link>
-                            <flux:text>{{ $job->location }}</flux:text>
-                        </flux:table.cell>
-                        <flux:table.cell class="max-md:hidden">
-                            <flux:badge size="sm" inset="top bottom">{{ $job->contract->label() }}</flux:badge>
-                        </flux:table.cell>
-                        <flux:table.cell class="max-sm:hidden">
-                            <time datetime="{{ $job->posted_at->toIso8601String() }}" title="{{ $job->posted_at->toDayDateTimeString() }}">
-                                {{ $job->posted_at->diffForHumans() }}
-                            </time>
-                        </flux:table.cell>
-                        <flux:table.cell align="end">
-                            <div class="flex justify-end gap-1">
-                                <flux:button size="sm" variant="ghost" icon="pencil-square" :href="route('dashboard.jobs.edit', $job)" wire:navigate>
-                                    {{ __('Edit') }}
-                                </flux:button>
-                                <flux:button size="sm" variant="ghost" icon="trash"
-                                    wire:click="delete({{ $job->id }})"
-                                    wire:confirm="{{ __('Delete “:title”? This can’t be undone.', ['title' => $job->title]) }}"
-                                    :aria-label="__('Delete :title', ['title' => $job->title])"
-                                />
-                            </div>
-                        </flux:table.cell>
-                    </flux:table.row>
-                @endforeach
-            </flux:table.rows>
-        </flux:table>
+                    <div class="flex shrink-0 gap-3">
+                        <x-button variant="secondary" :href="route('dashboard.jobs.edit', $job)" class="max-sm:flex-1" wire:navigate>
+                            {{ __('Edit') }}<span class="sr-only"> {{ $job->title }}</span>
+                        </x-button>
+                        <x-button
+                            variant="secondary"
+                            class="hover:bg-red-500/15 hover:text-red-600 max-sm:flex-1 dark:hover:bg-red-400/20 dark:hover:text-red-300"
+                            wire:click="delete({{ $job->id }})"
+                            wire:confirm="{{ __('Delete “:title”? This can’t be undone.', ['title' => $job->title]) }}"
+                        >
+                            {{ __('Delete') }}<span class="sr-only"> {{ $job->title }}</span>
+                        </x-button>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+
+        @if ($this->jobs->hasPages())
+            <nav aria-label="{{ __('Pages') }}" class="flex items-center justify-between gap-6 text-preset-4 text-dark-grey">
+                <span>{{ __('Showing :from–:to of :total', ['from' => $this->jobs->firstItem(), 'to' => $this->jobs->lastItem(), 'total' => $this->jobs->total()]) }}</span>
+                <span class="flex gap-6">
+                    @unless ($this->jobs->onFirstPage())
+                        <button type="button" wire:click="previousPage" class="cursor-pointer {{ $link }}">{{ __('Previous') }}</button>
+                    @endunless
+                    @if ($this->jobs->hasMorePages())
+                        <button type="button" wire:click="nextPage" class="cursor-pointer {{ $link }}">{{ __('Next') }}</button>
+                    @endif
+                </span>
+            </nav>
+        @endif
     @endif
-</section>
+</div>
