@@ -167,7 +167,7 @@ The page header (design: "Header" on the desktop, tablet and mobile home designs
 
 The wordmark is text for now (32px bold Kumbh Sans); swap in the design's SVG logo when it's exported.
 
-Before the theme toggle sit account links, which aren't in the designs: **Log in** (white `text-preset-4-bold`) and a **Sign up** button (32px tall, white with `violet` text) for guests, or **Dashboard** when signed in. On mobile there's no room for text, so one 24px account icon links to the login page or the dashboard. Everything stays 32px tall or less, so the row keeps its designed height. Pass `:account-links="false"` to leave them out, as the account pages do.
+Before the theme toggle sit account links, which aren't in the designs: **Log in** (white `text-preset-4-bold`) and a **Try the demo** button (32px tall, white with `violet` text) for guests, or **Dashboard** when signed in. With demo mode off the button is **Sign up**. On mobile there's no room for text, so one 24px account icon links to the login page (which also offers the demo) or the dashboard. Everything stays 32px tall or less, so the row keeps its designed height. Pass `:account-links="false"` to leave them out, as the account pages do.
 
 ### Theme toggle — `<x-theme-toggle>`
 
@@ -296,7 +296,7 @@ The search filters' checkbox as a component (24×24, `violet` when checked), wit
 
 ### Account pages
 
-Log in, sign up, forgot and reset password, confirm password, verify email and the two-factor challenge share [`layouts/auth/simple`](../resources/views/layouts/auth/simple.blade.php). None of them is in the designs. The `<x-site-header>` band, without account links, has the page's card hanging over it, as the company card does on job pages. The card is white (`very-dark-blue` in dark mode), 460px wide at most (`max-w-115`), with 24px padding on mobile and 40px from `md`. Inside, `<x-auth-header>` shows a `text-preset-1` title over `text-preset-4` grey text, then `<x-form-field>`s, a full-width `<x-button>`, and a centered line linking to the other page.
+Log in, sign up, forgot and reset password, confirm password, verify email and the two-factor challenge share [`layouts/auth/simple`](../resources/views/layouts/auth/simple.blade.php). None of them is in the designs. The `<x-site-header>` band, without account links, has the page's card hanging over it, as the company card does on job pages. The card is white (`very-dark-blue` in dark mode), 460px wide at most (`max-w-115`), with 24px padding on mobile and 40px from `md`. Inside, `<x-auth-header>` shows a `text-preset-1` title over `text-preset-4` grey text, then `<x-form-field>`s, a full-width `<x-button>`, and a centered line linking to the other page. Log in and sign up end with `<x-demo-invite>`: a rule, a line and a secondary "Try the demo" button. For demo accounts, `<x-demo-notice>` opens every dashboard page: a `violet` 10% box saying their content is private and when it's deleted; their own job pages get a similar notice.
 
 ### Dashboard
 

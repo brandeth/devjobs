@@ -49,4 +49,6 @@
             </a>
         </p>
     @endif
+
+    <x-demo-invite />
 </x-layouts::auth>

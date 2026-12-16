@@ -1,14 +1,16 @@
 <?php
 
+use App\Http\Middleware\EnsureNotDemoAccount;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth'])->group(function () {
+// Demo accounts have no settings (EnsureNotDemoAccount).
+Route::middleware(['auth', EnsureNotDemoAccount::class])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
     Route::livewire('settings/profile', 'pages::settings.profile')->name('profile.edit');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', EnsureNotDemoAccount::class])->group(function () {
     Route::livewire('settings/appearance', 'pages::settings.appearance')->name('appearance.edit');
 
     Route::livewire('settings/security', 'pages::settings.security')

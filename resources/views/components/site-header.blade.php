@@ -13,8 +13,9 @@
     The band is the same in light and dark mode.
 
     Account links (not in the designs) sit before the theme toggle. Guests get "Log in"
-    and a "Sign up" button, signed-in users a "Dashboard" link. On mobile there's no
-    room for text, so a single account icon links to the login page or the dashboard.
+    and a "Try the demo" button (or "Sign up" when demo mode is off), signed-in users a
+    "Dashboard" link. On mobile there's no room for text, so a single account icon links
+    to the login page (which also offers the demo) or the dashboard.
     They're all 32px tall or less, so the logo row keeps the designed height.
     Pass :account-links="false" to leave them out (the sign-in and sign-up pages do).
     A `menu` slot replaces them and the theme toggle, for the dashboard's navigation
@@ -68,7 +69,12 @@
                         <a href="{{ route('dashboard') }}" class="{{ $link }} transition-colors hover:text-white/75">Dashboard</a>
                     @else
                         <a href="{{ route('login') }}" class="{{ $link }} transition-colors hover:text-white/75">Log in</a>
-                        @if (Route::has('register'))
+                        @if (config('demo.enabled'))
+                            <form method="POST" action="{{ route('demo.store') }}">
+                                @csrf
+                                <button type="submit" class="{{ $button }} cursor-pointer" data-test="header-demo-button">Try the demo</button>
+                            </form>
+                        @elseif (Route::has('register'))
                             <a href="{{ route('register') }}" class="{{ $button }}">Sign up</a>
                         @endif
                     @endauth

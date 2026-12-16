@@ -2,13 +2,19 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\CanResetPassword;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -29,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureEmails();
+        $this->configureDemo();
     }
 
     /**
@@ -83,6 +90,21 @@ class AppServiceProvider extends ServiceProvider
                     'count' => config('auth.passwords.'.config('auth.defaults.passwords').'.expire'),
                 ]))
                 ->salutation(__('The :app team', ['app' => config('app.name')]));
+        });
+    }
+
+    /**
+     * Demo accounts (config/demo.php): limit how many one IP address can start, and
+     * delete one as soon as it logs out, since nobody can sign back in to it.
+     */
+    protected function configureDemo(): void
+    {
+        RateLimiter::for('demo', fn (Request $request): Limit => Limit::perHour(config()->integer('demo.per_ip_per_hour'))->by($request->ip()));
+
+        Event::listen(function (Logout $event): void {
+            if ($event->user instanceof User && $event->user->isDemo()) {
+                $event->user->prune();
+            }
         });
     }
 }

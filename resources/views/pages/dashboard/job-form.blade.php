@@ -2,7 +2,9 @@
 
 use App\Enums\Contract;
 use App\Models\JobListing;
+use App\Rules\NoBlockedWords;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
@@ -63,7 +65,15 @@ new class extends Component {
             return;
         }
 
-        $this->authorize('create', JobListing::class);
+        // A demo account at its job limit: say why, instead of a 403 page.
+        $response = Gate::inspect('create', JobListing::class);
+        if ($response->denied()) {
+            session()->flash('status', $response->message());
+            $this->redirectRoute('dashboard', navigate: true);
+
+            return;
+        }
+
         $this->contract = Contract::FullTime->value;
     }
 
@@ -74,15 +84,15 @@ new class extends Component {
             : $this->authorize('create', JobListing::class);
 
         $this->validate([
-            'title' => ['required', 'string', 'max:100'],
-            'location' => ['required', 'string', 'max:100'],
+            'title' => ['required', 'string', 'max:100', new NoBlockedWords],
+            'location' => ['required', 'string', 'max:100', new NoBlockedWords],
             'contract' => ['required', Rule::enum(Contract::class)],
-            'applyUrl' => ['required', 'url:http,https', 'max:255'],
-            'description' => ['required', 'string', 'max:5000'],
-            'requirementsContent' => ['required', 'string', 'max:2000'],
-            'requirementsItems' => ['required', 'string', 'max:3000', $this->maxItems(...)],
-            'roleContent' => ['required', 'string', 'max:2000'],
-            'roleItems' => ['required', 'string', 'max:3000', $this->maxItems(...)],
+            'applyUrl' => ['required', 'url:http,https', 'max:255', new NoBlockedWords],
+            'description' => ['required', 'string', 'max:5000', new NoBlockedWords],
+            'requirementsContent' => ['required', 'string', 'max:2000', new NoBlockedWords],
+            'requirementsItems' => ['required', 'string', 'max:3000', $this->maxItems(...), new NoBlockedWords],
+            'roleContent' => ['required', 'string', 'max:2000', new NoBlockedWords],
+            'roleItems' => ['required', 'string', 'max:3000', $this->maxItems(...), new NoBlockedWords],
         ], attributes: [
             'applyUrl' => 'application link',
             'requirementsContent' => 'requirements',
@@ -106,7 +116,9 @@ new class extends Component {
             session()->flash('status', __('“:title” updated.', ['title' => $this->job->title]));
         } else {
             $job = Auth::user()->company->jobListings()->create([...$attributes, 'posted_at' => now()]);
-            session()->flash('status', __('“:title” is live on the home page.', ['title' => $job->title]));
+            session()->flash('status', Auth::user()->isDemo()
+                ? __('“:title” is posted. Only you can see it on the board.', ['title' => $job->title])
+                : __('“:title” is live on the home page.', ['title' => $job->title]));
         }
 
         $this->redirectRoute('dashboard', navigate: true);

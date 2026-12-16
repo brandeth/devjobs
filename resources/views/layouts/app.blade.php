@@ -29,6 +29,7 @@
                 'mx-auto mb-16 w-full rounded-md bg-white p-6 dark:bg-very-dark-blue md:mb-20 md:p-10',
                 'max-w-182.5' => $width === 'narrow',
             ])>
+                <x-demo-notice />
                 {{ $slot }}
             </main>
         </x-site-header>

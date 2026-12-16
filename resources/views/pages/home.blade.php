@@ -2,6 +2,7 @@
 
 use App\Models\JobListing;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -77,6 +78,7 @@ new #[Layout('layouts::site')] class extends Component {
     {
         return JobListing::query()
             ->with('company')
+            ->visibleTo(Auth::user())
             ->search($this->title, $this->location, $this->fullTime)
             ->latest('posted_at')
             ->orderByDesc('id')

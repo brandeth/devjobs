@@ -58,4 +58,6 @@
             {{ __('Log in') }}
         </a>
     </p>
+
+    <x-demo-invite />
 </x-layouts::auth>
