@@ -5,7 +5,7 @@ use App\Http\Controllers\JobController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
-Route::get('jobs/{id}', [JobController::class, 'show'])->whereNumber('id')->name('jobs.show');
+Route::get('jobs/{job}', [JobController::class, 'show'])->whereNumber('job')->name('jobs.show');
 
 // Living style guide for the design tokens and components. Not available in production.
 if (! app()->isProduction()) {

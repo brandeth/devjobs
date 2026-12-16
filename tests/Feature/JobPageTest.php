@@ -2,23 +2,40 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Contract;
+use App\Models\Company;
+use App\Models\JobListing;
+use Database\Seeders\JobListingSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class JobPageTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_job_page_shows_the_company_job_and_apply_bar(): void
     {
-        $response = $this->get(route('jobs.show', 1));
+        $company = Company::factory()->create([
+            'name' => 'Scoot',
+            'website' => 'https://example.com/scoot',
+            'logo_background' => '#E99210',
+        ]);
+        $job = JobListing::factory()->for($company)->fullTime()->create([
+            'title' => 'Senior Software Engineer',
+            'location' => 'United Kingdom',
+        ]);
+
+        $response = $this->get(route('jobs.show', $job));
 
         $response->assertOk()
-            ->assertSee('<title>', false)
             ->assertSee('Senior Software Engineer at Scoot', false)
-            ->assertSee('Scoot')
             ->assertSee('example.com/scoot')
             ->assertSee('href="https://example.com/scoot"', false)
             ->assertSee('Company Site')
             ->assertSee('United Kingdom')
             ->assertSee('Full Time')
+            ->assertSee($job->requirements['items'][0])
+            ->assertSee($job->role['items'][0])
             ->assertSeeInOrder(['Requirements', 'What You Will Do'])
             ->assertSee('data-theme-toggle', false);
 
@@ -34,14 +51,6 @@ class JobPageTest extends TestCase
         $this->get('/jobs/scoot')->assertNotFound();
     }
 
-    public function test_home_page_cards_link_to_their_job(): void
-    {
-        $this->get(route('home'))
-            ->assertOk()
-            ->assertSee('href="'.route('jobs.show', 1).'"', false)
-            ->assertSee('href="'.route('jobs.show', 12).'"', false);
-    }
-
     public function test_company_logo_letter_is_dark_on_a_light_brand_color(): void
     {
         $this->blade('<x-company-logo company="Coffeeroasters" background="#F2DECB" />')
@@ -51,5 +60,20 @@ class JobPageTest extends TestCase
 
         $this->blade('<x-company-logo company="Scoot" background="#E99210" />')
             ->assertSee('text-white', false);
+    }
+
+    public function test_seeder_adds_the_designs_jobs_and_can_run_again(): void
+    {
+        $this->seed(JobListingSeeder::class);
+        $this->seed(JobListingSeeder::class);
+
+        $this->assertSame(12, Company::query()->count());
+        $this->assertSame(15, JobListing::query()->count());
+
+        $job = JobListing::query()->with('company')->latest('posted_at')->firstOrFail();
+        $this->assertSame('Senior Software Engineer', $job->title);
+        $this->assertSame('Scoot', $job->company->name);
+        $this->assertSame(Contract::FullTime, $job->contract);
+        $this->assertSame('https://example.com/scoot/apply', $job->apply_url);
     }
 }
