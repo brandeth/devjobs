@@ -25,7 +25,9 @@ CREATE ROLE devjobs WITH LOGIN PASSWORD 'choose-a-local-password';
 CREATE DATABASE devjobs OWNER devjobs;
 ```
 
-Then put the same password in `.env` as `DB_PASSWORD` and run `php artisan migrate`.
+Then put the same password in `.env` as `DB_PASSWORD` and run `php artisan migrate --seed`.
+
+The seed adds a test user and the 12 companies and 15 jobs from the designs. To reset just the jobs to that sample data, run `php artisan db:seed --class=JobListingSeeder`. It replaces the jobs it added before rather than duplicating them. Company sites and apply links point at `example.com`.
 
 ## Tests
 

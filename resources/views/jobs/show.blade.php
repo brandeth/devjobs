@@ -1,7 +1,7 @@
 {{--
     Job details page (designs: "Detail - Desktop/Tablet/Mobile - Light"). Route: jobs.show.
 
-    Data: $job from JobController (see App\Support\SampleJobs for its keys).
+    Data: $job, an App\Models\JobListing with its company loaded.
 
     Desktop layout, all in a centered 730px column (max-w-182.5):
     - Header band with the company card (140px tall) hanging 100px below it.
@@ -20,14 +20,13 @@
     - 64px below the job, the 96px apply bar with only a full-width Apply Now.
 --}}
 @php
-    $postedAt = $job['posted_at'];
-    $website = \Illuminate\Support\Str::after($job['website'], '://');
+    $company = $job->company;
 @endphp
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
-        @include('partials.head', ['title' => $job['title'].' at '.$job['company']])
+        @include('partials.head', ['title' => $job->title.' at '.$company->name])
     </head>
     <body class="flex min-h-screen flex-col bg-light-grey font-sans text-very-dark-blue antialiased dark:bg-midnight dark:text-white">
         <x-site-header>
@@ -37,20 +36,20 @@
             --}}
             <div class="mx-auto mt-6.25 flex w-full max-w-182.5 flex-col items-center gap-6 rounded-md bg-white px-8 pb-8.25 text-center dark:bg-very-dark-blue md:mt-0 md:h-35 md:flex-row md:gap-10 md:overflow-hidden md:p-0 md:text-left">
                 <x-company-logo
-                    :company="$job['company']"
-                    :logo="$job['logo'] ?? null"
-                    :background="$job['logo_background']"
+                    :company="$company->name"
+                    :logo="$company->logo"
+                    :background="$company->logo_background"
                     letter-class="text-preset-3 md:text-[3rem] md:leading-none"
                     class="-mt-6.25 size-12.5 rounded-2xl md:mt-0 md:size-35 md:rounded-none"
                 />
 
                 <div class="flex flex-col items-center gap-4 md:flex-1 md:flex-row md:justify-between md:pr-10 lg:pr-10.75">
                     <div class="flex flex-col gap-2 md:gap-1.5">
-                        <p class="text-preset-3 text-very-dark-blue dark:text-white md:text-preset-2">{{ $job['company'] }}</p>
-                        <p class="text-preset-4 text-dark-grey">{{ $website }}</p>
+                        <p class="text-preset-3 text-very-dark-blue dark:text-white md:text-preset-2">{{ $company->name }}</p>
+                        <p class="text-preset-4 text-dark-grey">{{ $company->website_label }}</p>
                     </div>
 
-                    <x-button variant="secondary" :href="$job['website']">Company Site</x-button>
+                    <x-button variant="secondary" :href="$company->website">Company Site</x-button>
                 </div>
             </div>
         </x-site-header>
@@ -60,26 +59,26 @@
                 <header class="flex flex-col gap-14 md:flex-row md:items-center md:justify-between md:gap-5.5">
                     <div class="flex flex-col gap-1 md:gap-1.5">
                         <p class="flex items-center gap-3 text-preset-4 text-dark-grey">
-                            <time datetime="{{ $postedAt->toIso8601String() }}">{{ $postedAt->diffForHumans(short: true) }}</time>
+                            <time datetime="{{ $job->posted_at->toIso8601String() }}">{{ $job->posted_at->diffForHumans(short: true) }}</time>
                             <span class="size-1 rounded-full bg-dark-grey" aria-hidden="true"></span>
-                            <span>{{ $job['contract'] }}</span>
+                            <span>{{ $job->contract->label() }}</span>
                         </p>
-                        <h1 class="text-preset-3 text-very-dark-blue dark:text-white md:text-preset-1">{{ $job['title'] }}</h1>
-                        <p class="text-preset-5 text-violet">{{ $job['location'] }}</p>
+                        <h1 class="text-preset-3 text-very-dark-blue dark:text-white md:text-preset-1">{{ $job->title }}</h1>
+                        <p class="text-preset-5 text-violet">{{ $job->location }}</p>
                     </div>
 
-                    <x-button :href="$job['apply_url']" class="max-md:w-full">Apply Now</x-button>
+                    <x-button :href="$job->apply_url" class="max-md:w-full">Apply Now</x-button>
                 </header>
 
                 <div class="flex flex-col gap-14 text-preset-4 text-dark-grey md:gap-11">
-                    <p>{{ $job['description'] }}</p>
+                    <p>{{ $job->description }}</p>
 
                     <section aria-labelledby="requirements-title" class="flex flex-col gap-6">
                         <h2 id="requirements-title" class="text-preset-3 text-very-dark-blue dark:text-white">Requirements</h2>
-                        <p>{{ $job['requirements']['content'] }}</p>
+                        <p>{{ $job->requirements['content'] }}</p>
                         {{-- Violet 4px dots 10px down, text 36px in; 32px above the list on mobile --}}
                         <ul class="flex flex-col gap-2 max-md:mt-2">
-                            @foreach ($job['requirements']['items'] as $item)
+                            @foreach ($job->requirements['items'] as $item)
                                 <li class="relative pl-9">
                                     <span class="absolute top-2.5 left-0 size-1 rounded-full bg-violet" aria-hidden="true"></span>
                                     {{ $item }}
@@ -90,10 +89,10 @@
 
                     <section aria-labelledby="role-title" class="flex flex-col gap-6">
                         <h2 id="role-title" class="text-preset-3 text-very-dark-blue dark:text-white">What You Will Do</h2>
-                        <p>{{ $job['role']['content'] }}</p>
+                        <p>{{ $job->role['content'] }}</p>
                         {{-- Bold violet numbers, text 36px in; 32px above the list on mobile --}}
                         <ol class="flex flex-col gap-2 max-md:mt-2">
-                            @foreach ($job['role']['items'] as $item)
+                            @foreach ($job->role['items'] as $item)
                                 <li class="relative pl-9">
                                     <span class="absolute left-0 font-bold text-violet" aria-hidden="true">{{ $loop->iteration }}</span>
                                     {{ $item }}
@@ -109,11 +108,11 @@
         <footer class="bg-white px-6 dark:bg-very-dark-blue md:px-10">
             <div class="mx-auto flex h-24 max-w-182.5 items-center justify-between gap-6">
                 <div class="flex flex-col gap-1.5 max-md:hidden">
-                    <p class="text-preset-3 text-very-dark-blue dark:text-white">{{ $job['title'] }}</p>
-                    <p class="text-preset-4 text-dark-grey">{{ $job['company'] }}</p>
+                    <p class="text-preset-3 text-very-dark-blue dark:text-white">{{ $job->title }}</p>
+                    <p class="text-preset-4 text-dark-grey">{{ $company->name }}</p>
                 </div>
 
-                <x-button :href="$job['apply_url']" class="max-md:w-full">Apply Now</x-button>
+                <x-button :href="$job->apply_url" class="max-md:w-full">Apply Now</x-button>
             </div>
         </footer>
     </body>
