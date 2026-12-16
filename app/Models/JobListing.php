@@ -78,4 +78,31 @@ class JobListing extends Model
             ->when($location !== '', fn (Builder $query) => $query->whereLike('location', "%{$location}%"))
             ->when($fullTimeOnly, fn (Builder $query) => $query->where('contract', Contract::FullTime));
     }
+
+    /**
+     * Only the jobs this viewer may see: every job except those posted by demo accounts,
+     * which only their own account sees (see config/demo.php).
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeVisibleTo(Builder $query, ?User $viewer): void
+    {
+        $query->whereHas('company', fn (Builder $company) => $company->where(
+            fn (Builder $company) => $company
+                ->whereNull('user_id')
+                ->orWhereHas('user', fn (Builder $user) => $user->whereNull('demo_expires_at'))
+                ->when($viewer, fn (Builder $company) => $company->orWhere('user_id', $viewer?->id)),
+        ));
+    }
+
+    /** Posted by a demo account, so only that account can see it. */
+    public function isPrivate(): bool
+    {
+        return (bool) $this->company->user?->isDemo();
+    }
+
+    public function isVisibleTo(?User $viewer): bool
+    {
+        return ! $this->isPrivate() || $this->company->user_id === $viewer?->id;
+    }
 }

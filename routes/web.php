@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\EmailPreviewController;
 use App\Http\Controllers\JobController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,9 @@ if (! app()->isProduction()) {
         ->whereIn('email', EmailPreviewController::EMAILS)
         ->name('design-system.email');
 }
+
+// "Try the demo": a throwaway employer account (config/demo.php).
+Route::post('demo', [DemoController::class, 'store'])->middleware(['guest', 'throttle:demo'])->name('demo.store');
 
 // Employer dashboard: the user's company and the jobs it posts.
 Route::middleware(['auth', 'verified'])->group(function () {

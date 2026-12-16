@@ -97,6 +97,23 @@ class JobManagementTest extends TestCase
         $this->assertSame(0, JobListing::query()->count());
     }
 
+    public function test_job_and_company_text_is_checked_against_the_blocklist(): void
+    {
+        $company = Company::factory()->ownedBy()->create();
+        $this->actingAs($company->user);
+
+        Livewire::test('pages::dashboard.job-form')
+            ->set('title', 'Sh1t Developer')
+            ->set('description', 'A fucking great team.')
+            ->call('save')
+            ->assertHasErrors(['title', 'description']);
+
+        Livewire::test('pages::dashboard.company')
+            ->set('name', 'Porn Inc')
+            ->call('save')
+            ->assertHasErrors(['name']);
+    }
+
     public function test_a_user_can_edit_their_job(): void
     {
         $job = JobListing::factory()->for(Company::factory()->ownedBy())->create(['title' => 'Old Title']);

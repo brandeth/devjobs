@@ -82,7 +82,9 @@
                 </li>
             @endforeach
             <li><a href="{{ route('home') }}" class="{{ $item }}">{{ __('View job board') }}</a></li>
-            <li><a href="{{ route('profile.edit') }}" wire:navigate class="{{ $itemBase }} {{ $itemColors(request()->routeIs('profile.edit', 'security.edit', 'appearance.edit')) }}">{{ __('Settings') }}</a></li>
+            @unless (auth()->user()?->isDemo())
+                <li><a href="{{ route('profile.edit') }}" wire:navigate class="{{ $itemBase }} {{ $itemColors(request()->routeIs('profile.edit', 'security.edit', 'appearance.edit')) }}">{{ __('Settings') }}</a></li>
+            @endunless
             <li>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

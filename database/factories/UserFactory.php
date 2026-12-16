@@ -57,4 +57,14 @@ class UserFactory extends Factory
             'two_factor_confirmed_at' => now(),
         ]);
     }
+
+    /**
+     * A "Try the demo" account (see config/demo.php), expiring in a day unless given a time.
+     */
+    public function demo(?\DateTimeInterface $expiresAt = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'demo_expires_at' => $expiresAt ?? now()->addDay(),
+        ]);
+    }
 }

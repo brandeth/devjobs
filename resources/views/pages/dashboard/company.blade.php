@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Company;
+use App\Rules\NoBlockedWords;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -55,8 +56,8 @@ new #[Title('Company')] #[Layout('layouts::app', ['width' => 'narrow'])] class e
         }
 
         $this->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'website' => ['required', 'url:http,https', 'max:255'],
+            'name' => ['required', 'string', 'max:100', new NoBlockedWords],
+            'website' => ['required', 'url:http,https', 'max:255', new NoBlockedWords],
             'logoBackground' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             // No SVG: an uploaded SVG can carry scripts.
             'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=2000,max_height=2000'],

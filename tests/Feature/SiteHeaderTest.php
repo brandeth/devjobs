@@ -11,15 +11,29 @@ class SiteHeaderTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_see_log_in_and_sign_up_links(): void
+    public function test_guests_see_log_in_and_try_the_demo(): void
     {
+        config(['demo.enabled' => true]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('href="'.route('login').'"', false)
+            ->assertSeeInOrder(['<form method="POST" action="'.route('demo.store').'">', 'data-test="header-demo-button"'], false)
+            ->assertSeeText('Try the demo')
+            ->assertDontSee('href="'.route('register').'"', false)
+            ->assertDontSee('href="'.route('dashboard').'"', false);
+    }
+
+    public function test_guests_see_sign_up_when_demo_mode_is_off(): void
+    {
+        config(['demo.enabled' => false]);
+
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('href="'.route('login').'"', false)
             ->assertSee('href="'.route('register').'"', false)
-            ->assertSeeText('Log in')
             ->assertSeeText('Sign up')
-            ->assertDontSee('href="'.route('dashboard').'"', false);
+            ->assertDontSee('data-test="header-demo-button"', false);
     }
 
     public function test_signed_in_users_see_a_dashboard_link_instead(): void
@@ -47,6 +61,6 @@ class SiteHeaderTest extends TestCase
         $this->get(route('jobs.show', JobListing::factory()->create()))
             ->assertOk()
             ->assertSee('href="'.route('login').'"', false)
-            ->assertSee('href="'.route('register').'"', false);
+            ->assertSee('data-test="header-demo-button"', false);
     }
 }

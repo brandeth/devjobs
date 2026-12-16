@@ -12,7 +12,9 @@ use Illuminate\Support\Str;
  * The companies, brand colors and jobs from the designs, with the designs' filler copy.
  * Company sites and apply links point at example.com, never a real company's site.
  *
- * Safe to run again: it replaces the jobs and companies it created before.
+ * Safe to run again, e.g. on every deploy: it updates the companies and jobs it
+ * created before (matched by website and title), so their IDs and links stay the
+ * same and "posted" times are fresh. Companies owned by an account are never touched.
  *
  *     php artisan db:seed --class=JobListingSeeder
  */
@@ -39,14 +41,10 @@ class JobListingSeeder extends Seeder
         $companies = collect(self::COMPANIES)->map(function (string $color, string $name) {
             $website = 'https://example.com/'.Str::slug($name);
 
-            // Start from a clean slate for this company, so reseeding doesn't duplicate jobs.
-            Company::query()->where('website', $website)->delete();
-
-            return Company::query()->create([
-                'name' => $name,
-                'website' => $website,
-                'logo_background' => $color,
-            ]);
+            return Company::query()->updateOrCreate(
+                ['website' => $website, 'user_id' => null],
+                ['name' => $name, 'logo_background' => $color],
+            );
         });
 
         $jobs = [
@@ -70,8 +68,7 @@ class JobListingSeeder extends Seeder
         foreach ($jobs as [$title, $companyName, $location, $contract, $postedAt]) {
             $company = $companies[$companyName];
 
-            $company->jobListings()->create([
-                'title' => $title,
+            $company->jobListings()->updateOrCreate(['title' => $title], [
                 'location' => $location,
                 'contract' => $contract,
                 'posted_at' => $postedAt,

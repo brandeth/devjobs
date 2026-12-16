@@ -58,6 +58,17 @@
         </x-site-header>
 
         <main class="flex-1 px-6 pt-6 pb-16 md:px-10 md:pt-8 md:pb-13.25 lg:pb-20">
+            @if ($job->isPrivate())
+                {{-- A demo account's job: only its owner gets this far (JobController). --}}
+                <p class="mx-auto mb-6 flex max-w-182.5 items-center gap-3 rounded-md bg-violet/10 px-6 py-4 text-preset-4 text-very-dark-blue dark:bg-white/10 dark:text-white md:mb-8" data-test="private-job-notice">
+                    <svg class="size-5 shrink-0 text-violet dark:text-light-violet" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <rect x="3.75" y="8.75" width="12.5" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M6.75 8.75V6.5a3.25 3.25 0 0 1 6.5 0v2.25" stroke="currentColor" stroke-width="1.5" />
+                    </svg>
+                    <span><strong class="font-bold">{{ __('Only you can see this job.') }}</strong> {{ __('It’s part of your demo, so it isn’t on the public board.') }}</span>
+                </p>
+            @endif
+
             <article class="mx-auto flex max-w-182.5 flex-col gap-8 rounded-md bg-white px-6 py-10 dark:bg-very-dark-blue md:gap-10 md:p-11">
                 <header class="flex flex-col gap-14 md:flex-row md:items-center md:justify-between md:gap-5.5">
                     <div class="flex flex-col gap-1 md:gap-1.5">
