@@ -26,7 +26,10 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
-        @include('partials.head', ['title' => $job->title.' at '.$company->name])
+        @include('partials.head', [
+            'title' => $job->title.' at '.$company->name,
+            'description' => \Illuminate\Support\Str::limit($job->description, 155),
+        ])
     </head>
     <body class="flex min-h-screen flex-col bg-light-grey font-sans text-very-dark-blue antialiased dark:bg-midnight dark:text-white">
         <x-site-header>

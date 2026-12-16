@@ -308,6 +308,12 @@ The employer dashboard and the settings pages share [`layouts/app`](../resources
 - **Company:** a live preview of the job page's company card above the form.
 - **Settings:** violet tabs on the left (`violet` at 10% for the current page). Their forms are still Flux components, in the Flux accent violet.
 
+### Page titles and icon
+
+[`partials/head`](../resources/views/partials/head.blade.php) builds every tab title as "{page} | devjobs" (the app name comes from `APP_NAME`), or "devjobs | Find developer jobs" on the home page. Job pages use "{title} at {company}", with the start of the job description as the search snippet.
+
+The favicon is a white "d" on a `violet` tile with rounded corners: [`favicon.svg`](../public/favicon.svg) for modern browsers, with `favicon.ico` (16, 32 and 48px) and a square 180px `apple-touch-icon.png` (iOS rounds its corners) drawn from the same shapes. The browser's theme color is `violet`.
+
 ### Dark mode
 
 Components follow the app appearance: Flux's `@fluxAppearance` (in `partials/head`) puts a `dark` class on `<html>` based on the user's Settings → Appearance choice or their system theme, and `dark:` classes apply under it. The header's `<x-theme-toggle>` switches between the two. On the job listing card, dark mode changes only two things (design: "Job Listing Card - Dark"):
