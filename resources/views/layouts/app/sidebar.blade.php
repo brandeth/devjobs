@@ -11,9 +11,12 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
+                <flux:sidebar.group :heading="__('Employer')" class="grid">
+                    <flux:sidebar.item icon="briefcase" :href="route('dashboard')" :current="request()->routeIs('dashboard', 'dashboard.jobs.*')" wire:navigate>
+                        {{ __('Your jobs') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="building-office" :href="route('dashboard.company')" :current="request()->routeIs('dashboard.company')" wire:navigate>
+                        {{ __('Company') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
@@ -21,12 +24,8 @@
             <flux:spacer />
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
+                <flux:sidebar.item icon="globe-alt" :href="route('home')">
+                    {{ __('View job board') }}
                 </flux:sidebar.item>
             </flux:sidebar.nav>
 

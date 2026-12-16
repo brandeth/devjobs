@@ -226,6 +226,52 @@
                     </div>
                 </div>
 
+                <div id="company-logo" class="flex scroll-mt-6 flex-col gap-6">
+                    <div class="flex flex-col gap-2">
+                        <h3 class="text-preset-3"><code>&lt;x-company-logo&gt;</code></h3>
+                        <p class="text-preset-4 text-dark-grey">The company's logo on its brand color. Without a logo it shows the first letter: white, or very dark blue on a light brand color. Without a brand color it's violet. The caller sets the size and shape.</p>
+                    </div>
+                    <div class="flex flex-col gap-8 rounded-md bg-light-grey p-8 dark:bg-midnight">
+                        <div class="flex flex-wrap items-end gap-8">
+                            <figure class="flex flex-col items-start gap-3">
+                                <x-company-logo company="Scoot" background="#E99210" class="size-12.5 rounded-2xl" />
+                                <figcaption class="text-preset-5 text-dark-grey">Letter</figcaption>
+                            </figure>
+                            <figure class="flex flex-col items-start gap-3">
+                                <x-company-logo company="Coffeeroasters" background="#F2DECB" class="size-12.5 rounded-2xl" />
+                                <figcaption class="text-preset-5 text-dark-grey">Light brand color</figcaption>
+                            </figure>
+                            <figure class="flex flex-col items-start gap-3">
+                                <x-company-logo company="Maker" :logo="$sampleLogo" background="#21427D" class="size-12.5 rounded-2xl" />
+                                <figcaption class="text-preset-5 text-dark-grey">Logo image</figcaption>
+                            </figure>
+                            <figure class="flex flex-col items-start gap-3">
+                                <x-company-logo company="Pomodoro" class="size-12.5 rounded-2xl" />
+                                <figcaption class="text-preset-5 text-dark-grey">No brand color</figcaption>
+                            </figure>
+                        </div>
+                        <figure class="flex flex-col items-start gap-3">
+                            <x-company-logo company="Scoot" background="#E99210" letter-class="text-[3rem] leading-none font-bold" class="size-35" />
+                            <figcaption class="text-preset-5 text-dark-grey">140×140 square, as on the job page from 768px (<code>class="size-35"</code>)</figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <div id="site-header" class="flex scroll-mt-6 flex-col gap-6">
+                    <div class="flex flex-col gap-2">
+                        <h3 class="text-preset-3"><code>&lt;x-site-header&gt;</code></h3>
+                        <p class="text-preset-4 text-dark-grey">The violet band with the devjobs logo and the theme toggle. Its slot (here a placeholder) hangs over the band's bottom edge: the search bar on the home page, the company card on job pages. The band is 136px tall on mobile and 160px from 768px, with a rounded bottom-left corner.</p>
+                    </div>
+                    <figure class="flex flex-col gap-3">
+                        <div class="overflow-hidden rounded-md bg-light-grey pb-8 dark:bg-midnight">
+                            <x-site-header>
+                                <div class="flex h-20 items-center justify-center rounded-md border-2 border-dashed border-violet/40 bg-white text-preset-5 text-dark-grey dark:bg-very-dark-blue">Slot</div>
+                            </x-site-header>
+                        </div>
+                        <figcaption class="text-preset-5 text-dark-grey">Resize the window to see the mobile and tablet bands</figcaption>
+                    </figure>
+                </div>
+
                 <div id="search-filters" class="flex scroll-mt-6 flex-col gap-6">
                     <div class="flex flex-col gap-2">
                         <h3 class="text-preset-3"><code>&lt;x-search-filters&gt;</code></h3>

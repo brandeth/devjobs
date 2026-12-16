@@ -3,19 +3,22 @@
 namespace Tests\Feature;
 
 use App\Enums\Contract;
-use App\Http\Controllers\HomeController;
 use App\Models\Company;
 use App\Models\JobListing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class HomePageTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** Jobs per Load More batch on the home page (pages::home). */
+    private const PER_PAGE = 12;
+
     public function test_home_page_shows_the_header_search_and_first_page_of_jobs(): void
     {
-        JobListing::factory()->count(HomeController::PER_PAGE + 3)->create();
+        JobListing::factory()->count(self::PER_PAGE + 3)->create();
         JobListing::factory()->create(['title' => 'Newest Job', 'posted_at' => now()]);
 
         $response = $this->get(route('home'));
@@ -28,7 +31,7 @@ class HomePageTest extends TestCase
             ->assertSee('Load More')
             ->assertSee('page=2', false);
 
-        $this->assertSame(HomeController::PER_PAGE, substr_count($response->getContent(), '<article'));
+        $this->assertSame(self::PER_PAGE, substr_count($response->getContent(), '<article'));
     }
 
     public function test_jobs_are_listed_newest_first(): void
@@ -42,17 +45,17 @@ class HomePageTest extends TestCase
 
     public function test_load_more_shows_the_remaining_jobs_and_then_disappears(): void
     {
-        JobListing::factory()->count(HomeController::PER_PAGE + 3)->create();
+        JobListing::factory()->count(self::PER_PAGE + 3)->create();
 
         $response = $this->get(route('home', ['page' => 2]));
 
         $response->assertOk()->assertDontSee('Load More');
-        $this->assertSame(HomeController::PER_PAGE + 3, substr_count($response->getContent(), '<article'));
+        $this->assertSame(self::PER_PAGE + 3, substr_count($response->getContent(), '<article'));
     }
 
     public function test_exactly_one_page_of_jobs_has_no_load_more(): void
     {
-        JobListing::factory()->count(HomeController::PER_PAGE)->create();
+        JobListing::factory()->count(self::PER_PAGE)->create();
 
         $this->get(route('home'))->assertOk()->assertDontSee('Load More');
     }
@@ -108,5 +111,36 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertSee('No jobs match your search.')
             ->assertDontSee('Load More');
+    }
+
+    public function test_searching_applies_the_typed_filters_without_a_page_load(): void
+    {
+        JobListing::factory()->fullTime()->create(['title' => 'Laravel Developer', 'location' => 'Germany']);
+        JobListing::factory()->partTime()->create(['title' => 'Laravel Intern', 'location' => 'Germany']);
+        JobListing::factory()->create(['title' => 'iOS Engineer']);
+
+        Livewire::withQueryParams(['page' => 2])
+            ->test('pages::home')
+            ->set('draft.title', ' laravel ')
+            ->assertSet('title', '')
+            ->set('draft.fullTime', true)
+            ->call('search')
+            ->assertSet('title', 'laravel')
+            ->assertSet('fullTime', true)
+            ->assertSet('page', 1)
+            ->assertSee('Laravel Developer')
+            ->assertDontSee('Laravel Intern')
+            ->assertDontSee('iOS Engineer');
+    }
+
+    public function test_load_more_adds_the_next_batch_in_place(): void
+    {
+        JobListing::factory()->count(self::PER_PAGE + 2)->create();
+
+        $component = Livewire::test('pages::home')->assertSee('Load More');
+        $this->assertSame(self::PER_PAGE, substr_count($component->html(), '<article'));
+
+        $component->call('loadMore')->assertSet('page', 2)->assertDontSee('Load More');
+        $this->assertSame(self::PER_PAGE + 2, substr_count($component->html(), '<article'));
     }
 }

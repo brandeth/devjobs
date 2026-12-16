@@ -29,7 +29,7 @@ class DesignSystemPageTest extends TestCase
     {
         $response = $this->get(route('design-system'));
 
-        $this->assertSame(2, preg_match_all('/<button[^>]*\\bdata-theme-toggle\\b/', $response->getContent()), 'Expected the header toggle and the showcase toggle.');
+        $this->assertSame(3, preg_match_all('/<button[^>]*\\bdata-theme-toggle\\b/', $response->getContent()), 'Expected the header toggle, the showcase toggle and the site header showcase.');
 
         $response->assertOk()
             ->assertSee('role="switch"', false)
@@ -44,5 +44,15 @@ class DesignSystemPageTest extends TestCase
         $this->assertSame(4, substr_count($content, 'role="search"'));
         $this->assertStringContainsString('value="Software Engineer"', $content);
         $this->assertStringContainsString('value="New York"', $content);
+    }
+
+    public function test_design_system_page_shows_the_company_logo_and_site_header(): void
+    {
+        $this->get(route('design-system'))
+            ->assertOk()
+            ->assertSee('&lt;x-company-logo&gt;', false)
+            ->assertSee('&lt;x-site-header&gt;', false)
+            ->assertSee('id="company-logo"', false)
+            ->assertSee('id="site-header"', false);
     }
 }
