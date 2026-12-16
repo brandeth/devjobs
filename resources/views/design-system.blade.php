@@ -68,7 +68,7 @@
         ['title' => 'Desktop Support Manager', 'company' => 'Creative', 'location' => 'Germany', 'contract' => 'Part Time', 'posted_at' => now()->subWeek(), 'logo_background' => '#4E1853', 'url' => '#listing'],
     ];
 
-    $sections = ['colors' => 'Colors', 'typography' => 'Typography', 'spacing' => 'Spacing', 'radius' => 'Radius', 'components' => 'Components'];
+    $sections = ['colors' => 'Colors', 'typography' => 'Typography', 'spacing' => 'Spacing', 'radius' => 'Radius', 'components' => 'Components', 'pages' => 'Pages'];
 @endphp
 
 <!DOCTYPE html>
@@ -378,6 +378,32 @@
                         <div class="rounded-md bg-light-grey p-8 dark:bg-midnight">
                             <x-job-listing :jobs="[]" />
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            {{-- Error pages and emails --}}
+            <section id="pages" aria-labelledby="pages-title" class="flex scroll-mt-6 flex-col gap-8">
+                <div class="flex flex-col gap-2">
+                    <h2 id="pages-title" class="text-preset-2">Pages</h2>
+                    <p class="text-preset-4 text-dark-grey">Pages that are hard to reach on purpose, each opening as it would really appear.</p>
+                </div>
+
+                <div class="grid gap-8 md:grid-cols-2">
+                    <div class="flex flex-col gap-4">
+                        <h3 class="text-preset-3">Error pages <code class="text-preset-4 text-dark-grey">&lt;x-error-page&gt;</code></h3>
+                        <ul class="flex flex-wrap gap-3" data-test="error-previews">
+                            @foreach (['401', '403', '404', '419', '429', '500', '503'] as $code)
+                                <li><x-button variant="secondary" :href="route('design-system.error', $code)">{{ $code }}</x-button></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <h3 class="text-preset-3">Emails</h3>
+                        <ul class="flex flex-wrap gap-3" data-test="email-previews">
+                            <li><x-button variant="secondary" :href="route('design-system.email', 'verify-email')">Confirm your email</x-button></li>
+                            <li><x-button variant="secondary" :href="route('design-system.email', 'reset-password')">Reset your password</x-button></li>
+                        </ul>
                     </div>
                 </div>
             </section>

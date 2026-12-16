@@ -1,0 +1,316 @@
+/*
+    devjobs email theme (config/mail.php: markdown.theme). Laravel inlines these styles
+    into each email. The colors are the site's design tokens:
+    violet #5964E0, light-violet #939BF4, very-dark-blue #19202D, dark-grey #6E8098,
+    grey #9DAEC2, light-grey #F4F6F8. Kumbh Sans is used if the reader has it,
+    otherwise the system font (email clients don't load web fonts reliably).
+    No media queries or negative margins here: inlining drops the first, and Gmail
+    strips the second. The layout's own <style> makes the card full width on phones.
+*/
+
+/* Base */
+
+/* Each element gets the font inline, since many email clients ignore inherited styles. */
+body,
+table,
+td,
+th,
+p,
+a,
+span,
+h1,
+h2,
+h3,
+ul,
+ol,
+li,
+blockquote {
+    box-sizing: border-box;
+    font-family: 'Kumbh Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+    position: relative;
+}
+
+body {
+    -webkit-text-size-adjust: none;
+    background-color: #F4F6F8;
+    color: #6E8098;
+    height: 100%;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    width: 100% !important;
+}
+
+p,
+ul,
+ol,
+blockquote {
+    line-height: 1.6;
+    text-align: start;
+}
+
+a {
+    color: #5964E0;
+}
+
+a img {
+    border: none;
+}
+
+/* Typography */
+
+h1 {
+    color: #19202D;
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 1.25;
+    margin-top: 0;
+    margin-bottom: 16px;
+    text-align: start;
+}
+
+h2 {
+    color: #19202D;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 0;
+    text-align: start;
+}
+
+h3 {
+    color: #19202D;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 0;
+    text-align: left;
+}
+
+p {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-top: 0;
+    text-align: left;
+}
+
+p.sub {
+    font-size: 13px;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* Layout */
+
+.wrapper {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #F4F6F8;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.content {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+/* Header: the violet band with the wordmark */
+
+.header {
+    background-color: #5964E0;
+    border-bottom-left-radius: 60px;
+    padding: 32px 24px;
+    text-align: center;
+}
+
+.header a {
+    color: #ffffff;
+    font-size: 32px;
+    font-weight: bold;
+    line-height: 1;
+    text-decoration: none;
+}
+
+/* Body: a white card below the band */
+
+.body {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #F4F6F8;
+    margin: 0;
+    padding: 0 16px;
+    width: 100%;
+}
+
+.inner-body {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 570px;
+    background-color: #ffffff;
+    border-radius: 6px;
+    margin: 32px auto 0;
+    padding: 0;
+    width: 570px;
+}
+
+.inner-body a {
+    word-break: break-all;
+}
+
+/* Subcopy: the "trouble clicking the button?" note */
+
+.subcopy {
+    border-top: 1px solid #E8EBF0;
+    margin-top: 32px;
+    padding-top: 24px;
+}
+
+.subcopy p {
+    color: #9DAEC2;
+    font-size: 13px;
+}
+
+/* Footer */
+
+.footer {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 570px;
+    margin: 0 auto;
+    padding: 0;
+    text-align: center;
+    width: 570px;
+}
+
+.footer p {
+    color: #9DAEC2;
+    font-size: 13px;
+    text-align: center;
+}
+
+.footer a {
+    color: #9DAEC2;
+    text-decoration: underline;
+}
+
+/* Tables */
+
+.table table {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 30px auto;
+    width: 100%;
+}
+
+.table th {
+    border-bottom: 1px solid #E8EBF0;
+    color: #19202D;
+    margin: 0;
+    padding-bottom: 8px;
+}
+
+.table td {
+    color: #6E8098;
+    font-size: 15px;
+    line-height: 18px;
+    margin: 0;
+    padding: 10px 0;
+}
+
+.content-cell {
+    max-width: 100vw;
+    padding: 32px;
+}
+
+/* Buttons: "Button Style 1" */
+
+.action {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 32px auto;
+    padding: 0;
+    text-align: center;
+    width: 100%;
+    float: unset;
+}
+
+.button {
+    -webkit-text-size-adjust: none;
+    border-radius: 5px;
+    color: #ffffff;
+    display: inline-block;
+    font-size: 16px;
+    font-weight: bold;
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.button-blue,
+.button-primary {
+    background-color: #5964E0;
+    border-bottom: 12px solid #5964E0;
+    border-left: 32px solid #5964E0;
+    border-right: 32px solid #5964E0;
+    border-top: 12px solid #5964E0;
+}
+
+.button-green,
+.button-success {
+    background-color: #16a34a;
+    border-bottom: 12px solid #16a34a;
+    border-left: 32px solid #16a34a;
+    border-right: 32px solid #16a34a;
+    border-top: 12px solid #16a34a;
+}
+
+.button-red,
+.button-error {
+    background-color: #dc2626;
+    border-bottom: 12px solid #dc2626;
+    border-left: 32px solid #dc2626;
+    border-right: 32px solid #dc2626;
+    border-top: 12px solid #dc2626;
+}
+
+/* Panels */
+
+.panel {
+    border-left: #5964E0 solid 4px;
+    margin: 21px 0;
+}
+
+.panel-content {
+    background-color: #F4F6F8;
+    color: #6E8098;
+    padding: 16px;
+}
+
+.panel-content p {
+    color: #6E8098;
+}
+
+.panel-item {
+    padding: 0;
+}
+
+.panel-item p:last-of-type {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+/* Utilities */
+
+.break-all {
+    word-break: break-all;
+}

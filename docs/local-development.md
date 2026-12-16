@@ -53,4 +53,6 @@ This runs the app's development processes, including the Laravel server and Vite
 
 If you add a new Blade file while `composer dev` is running and some of its classes don't apply, Vite's Tailwind scan hasn't picked up the new file yet. Save `resources/css/app.css` (or restart `composer dev`) to trigger a full rescan.
 
-The design system page lives at `/design-system` in local and other non-production environments.
+The design system page lives at `/design-system` in local and other non-production environments. Its Pages section links to previews of every error page and the account emails.
+
+Locally, emails aren't sent: with `MAIL_MAILER=log` they're written to `storage/logs/laravel.log`, so look there for the verification and password-reset links.

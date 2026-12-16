@@ -308,6 +308,20 @@ The employer dashboard and the settings pages share [`layouts/app`](../resources
 - **Company:** a live preview of the job page's company card above the form.
 - **Settings:** violet tabs on the left (`violet` at 10% for the current page). Their forms are still Flux components, in the Flux accent violet.
 
+### Error pages
+
+[`<x-error-page>`](../resources/views/components/error-page.blade.php) is used by every view in [`resources/views/errors`](../resources/views/errors): 401, 403, 404, 419, 429, 500 and 503, with `4xx` and `5xx` for any other code. Like the account pages, it's the site header's band with a 460px card over it. The card shows the status code in `violet` (80px, 96px from `md`), a `text-preset-1` heading, a line in `dark-grey`, and a "Back to all jobs" button (401 adds "Log in").
+
+They stay plain so they still work when the app doesn't: no account links (they'd look up the signed-in user, and a 404 from an unknown URL has no session), no Livewire or Flux scripts, and no database. Search engines are told not to index them. Preview each one from the design system's Pages section (`/design-system/errors/{code}`). With `APP_DEBUG=true`, a real 500 shows Laravel's debug page instead.
+
+### Emails
+
+Account emails use Laravel's mail template with the devjobs theme ([`themes/devjobs.css`](../resources/views/vendor/mail/html/themes/devjobs.css), set in `config/mail.php`): the wordmark on a violet band, then a white card with a `text-preset-2`-sized heading, `dark-grey` text and a violet "Button Style 1", on `light-grey`. Only the header, the message layout and the theme are published to `resources/views/vendor/mail`; Laravel's own copies cover the rest, including the plain-text version.
+
+The wording for "Confirm your email" and "Reset your password" is in `AppServiceProvider::configureEmails()`. Preview both from the design system's Pages section (`/design-system/emails/{verify-email|reset-password}`).
+
+Email clients are strict, so the theme avoids what they drop: no media queries (inlining removes them; don't write that word with an @ even in a comment, or the inliner removes the rules after it), no negative margins, and the font set on each element.
+
 ### Page titles and icon
 
 [`partials/head`](../resources/views/partials/head.blade.php) builds every tab title as "{page} | devjobs" (the app name comes from `APP_NAME`), or "devjobs | Find developer jobs" on the home page. Job pages use "{title} at {company}", with the start of the job description as the search snippet.
