@@ -7,6 +7,12 @@
         <x-search-filters :action="route('home')" />
 
     A plain GET form that submits `title`, `location` and `full_time` (1 when checked).
+
+    Inside a Livewire component, pass `live` to search without reloading the page:
+        <x-search-filters live />
+    The fields then bind to the component's $draft['title'], ['location'] and
+    ['fullTime'], and submitting calls its search() method, which applies them. The form is wire:ignore'd, so re-renders leave
+    what the user typed, the placeholders and the mobile dialog alone.
     By default the fields are filled from the current request's query string, so the
     values survive a search; pass title / location / full-time to set them yourself.
 
@@ -25,12 +31,14 @@
     'title' => request()->query('title'),
     'location' => request()->query('location'),
     'fullTime' => request()->boolean('full_time'),
+    'live' => false,
 ])
 
 <form
     method="GET"
     action="{{ $action ?? url()->current() }}"
     role="search"
+    @if ($live) wire:submit="search" wire:ignore @endif
     {{ $attributes->class('flex h-20 items-center gap-6 rounded-md bg-white px-4 dark:bg-very-dark-blue md:gap-0 md:pr-4 md:pl-0') }}
 >
     {{-- Title (mobile: placeholder only, starting 16px in, as designed) --}}
@@ -44,6 +52,7 @@
             type="text"
             name="title"
             value="{{ $title }}"
+            @if ($live) wire:model="draft.title" @endif
             placeholder="Filter by title, companies, expertise…"
             data-short-placeholder="Filter by title…"
             enterkeyhint="search"
@@ -95,6 +104,7 @@
                 type="text"
                 name="location"
                 value="{{ $location }}"
+                @if ($live) wire:model="draft.location" @endif
                 placeholder="Filter by location…"
                 enterkeyhint="search"
                 class="min-w-0 flex-1 truncate bg-transparent text-preset-4 text-very-dark-blue caret-violet outline-none placeholder:text-very-dark-blue/50 dark:text-white dark:placeholder:text-white/50"
@@ -113,6 +123,7 @@
                         name="full_time"
                         value="1"
                         @checked($fullTime)
+                        @if ($live) wire:model="draft.fullTime" @endif
                         class="peer size-6 cursor-pointer appearance-none rounded-sm bg-very-dark-blue/10 transition-colors dark:bg-white/10 checked:bg-violet not-checked:group-hover/checkbox:bg-violet/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
                     >
                     <svg class="pointer-events-none absolute inset-0 hidden size-6 text-white peer-checked:block" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -158,6 +169,11 @@
                 if (event.target.matches('[data-search-filters-dialog][open]')) {
                     event.target.close();
                 }
+            });
+
+            // A search made from the dialog (without a page load, in live mode) closes it.
+            document.addEventListener('submit', (event) => {
+                event.target.querySelector?.('[data-search-filters-dialog][open]')?.close();
             });
 
             narrow.addEventListener('change', updatePlaceholders);

@@ -37,7 +37,7 @@
             <div class="mx-auto mt-6.25 flex w-full max-w-182.5 flex-col items-center gap-6 rounded-md bg-white px-8 pb-8.25 text-center dark:bg-very-dark-blue md:mt-0 md:h-35 md:flex-row md:gap-10 md:overflow-hidden md:p-0 md:text-left">
                 <x-company-logo
                     :company="$company->name"
-                    :logo="$company->logo"
+                    :logo="$company->logo_url"
                     :background="$company->logo_background"
                     letter-class="text-preset-3 md:text-[3rem] md:leading-none"
                     class="-mt-6.25 size-12.5 rounded-2xl md:mt-0 md:size-35 md:rounded-none"

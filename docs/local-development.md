@@ -29,6 +29,12 @@ Then put the same password in `.env` as `DB_PASSWORD` and run `php artisan migra
 
 The seed adds a test user and the 12 companies and 15 jobs from the designs. To reset just the jobs to that sample data, run `php artisan db:seed --class=JobListingSeeder`. It replaces the jobs it added before rather than duplicating them. Company sites and apply links point at `example.com`.
 
+Uploaded company logos are stored in `storage/app/public/logos`. Run `php artisan storage:link` once so the site can serve them from `/storage`.
+
+## Employer dashboard
+
+Sign in (the seeded account is `test@example.com`, with the password from `UserFactory`) and open `/dashboard`. Set up a company first, then post, edit and delete its jobs. Each user manages one company and can only change that company's jobs. The seeded sample companies have no owner.
+
 ## Tests
 
 `phpunit.xml` runs the test suite against an in-memory SQLite database. This keeps tests fast and independent of your local data, which is why `pdo_sqlite` must stay enabled.

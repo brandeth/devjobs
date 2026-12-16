@@ -11,6 +11,11 @@
     Mobile: 136px band, square corners, 32px above the logo row and 32px below it.
     md and up: 160px band with a 100px rounded bottom-left corner, 44px above and below.
     The band is the same in light and dark mode.
+
+    Account links (not in the designs) sit before the theme toggle. Guests get "Log in"
+    and a "Sign up" button, signed-in users a "Dashboard" link. On mobile there's no
+    room for text, so a single account icon links to the login page or the dashboard.
+    They're all 32px tall or less, so the logo row keeps the designed height.
 --}}
 <header {{ $attributes->class('relative px-6 md:px-10') }}>
     {{--
@@ -30,7 +35,36 @@
             <a href="{{ route('home') }}" class="rounded-sm text-[2rem] leading-none font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
                 devjobs
             </a>
-            <x-theme-toggle />
+            <div class="flex items-center gap-6 md:gap-8">
+                @php
+                    $link = 'rounded-sm text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
+                    $button = 'inline-flex h-8 items-center rounded-md bg-white px-4 text-violet transition-colors hover:bg-light-grey focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+                    [$accountUrl, $accountLabel] = auth()->check() ? [route('dashboard'), 'Dashboard'] : [route('login'), 'Log in'];
+                @endphp
+
+                {{-- Mobile: one icon (24px, with a 48px hit area) --}}
+                <a href="{{ $accountUrl }}" class="{{ $link }} relative after:absolute after:-inset-3 hover:text-white/75 md:hidden" data-test="account-icon-link">
+                    <span class="sr-only">{{ $accountLabel }}</span>
+                    <svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10.5" stroke="currentColor" stroke-width="2" />
+                        <circle cx="12" cy="9.5" r="3.5" stroke="currentColor" stroke-width="2" />
+                        <path d="M5.5 19c1.4-2.4 3.8-3.75 6.5-3.75s5.1 1.35 6.5 3.75" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </a>
+
+                <nav aria-label="Account" class="flex items-center gap-6 text-preset-4-bold max-md:hidden">
+                    @auth
+                        <a href="{{ route('dashboard') }}" class="{{ $link }} transition-colors hover:text-white/75">Dashboard</a>
+                    @else
+                        <a href="{{ route('login') }}" class="{{ $link }} transition-colors hover:text-white/75">Log in</a>
+                        @if (Route::has('register'))
+                            <a href="{{ route('register') }}" class="{{ $button }}">Sign up</a>
+                        @endif
+                    @endauth
+                </nav>
+
+                <x-theme-toggle />
+            </div>
         </div>
 
         {{ $slot }}
