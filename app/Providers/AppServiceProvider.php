@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Contracts\Auth\CanResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureEmails();
     }
 
     /**
@@ -46,5 +51,38 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Word the account emails for devjobs. Their look comes from the devjobs mail
+     * theme (resources/views/vendor/mail).
+     */
+    protected function configureEmails(): void
+    {
+        VerifyEmail::toMailUsing(fn (object $notifiable, string $url): MailMessage => (new MailMessage)
+            ->subject(__('Confirm your email for :app', ['app' => config('app.name')]))
+            ->greeting(__('Confirm your email'))
+            ->line(__('Thanks for signing up to :app. Confirm this is your email address, and you can set up your company and post jobs.', ['app' => config('app.name')]))
+            ->action(__('Confirm email'), $url)
+            ->line(__('If you didn’t create an account, you can ignore this email.'))
+            ->salutation(__('The :app team', ['app' => config('app.name')])),
+        );
+
+        ResetPassword::toMailUsing(function (CanResetPassword $notifiable, string $token): MailMessage {
+            $url = url(route('password.reset', [
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ], false));
+
+            return (new MailMessage)
+                ->subject(__('Reset your :app password', ['app' => config('app.name')]))
+                ->greeting(__('Reset your password'))
+                ->line(__('We got a request to reset the password for your :app account.', ['app' => config('app.name')]))
+                ->action(__('Choose a new password'), $url)
+                ->line(__('This link expires in :count minutes. If you didn’t ask to reset your password, you can ignore this email and your password stays the same.', [
+                    'count' => config('auth.passwords.'.config('auth.defaults.passwords').'.expire'),
+                ]))
+                ->salutation(__('The :app team', ['app' => config('app.name')]));
+        });
     }
 }
