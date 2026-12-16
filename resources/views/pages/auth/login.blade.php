@@ -1,59 +1,52 @@
+{{-- Log in (not in the designs): the devjobs account layout, see layouts/auth/simple. --}}
 <x-layouts::auth :title="__('Log in')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+    <x-auth-header :title="__('Welcome back')" :description="__('Log in to post jobs and manage your company’s listings.')" />
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+    <x-auth-session-status :status="session('status')" />
 
-        <x-passkey-verify />
+    <x-passkey-verify />
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
-            @csrf
+    <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
+        @csrf
 
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
-                required
-                autofocus
-                autocomplete="email"
-                placeholder="email@example.com"
-            />
+        <x-form-field
+            name="email"
+            type="email"
+            :label="__('Email address')"
+            placeholder="email@example.com"
+            required
+            autofocus
+            autocomplete="email"
+        />
 
-            <!-- Password -->
-            <div class="relative">
-                <flux:input
-                    name="password"
-                    :label="__('Password')"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    :placeholder="__('Password')"
-                    viewable
-                />
+        <x-form-field
+            name="password"
+            type="password"
+            :label="__('Password')"
+            required
+            autocomplete="current-password"
+            viewable
+        >
+            @if (Route::has('password.request'))
+                <x-slot:aside>
+                    <a href="{{ route('password.request') }}" class="rounded-sm text-violet transition-colors hover:text-light-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet dark:text-light-violet dark:hover:text-white" wire:navigate>
+                        {{ __('Forgot password?') }}
+                    </a>
+                </x-slot:aside>
+            @endif
+        </x-form-field>
 
-                @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('Forgot your password?') }}
-                    </flux:link>
-                @endif
-            </div>
+        <x-checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
 
-            <!-- Remember Me -->
-            <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
+        <x-button type="submit" class="w-full" data-test="login-button">{{ __('Log in') }}</x-button>
+    </form>
 
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    {{ __('Log in') }}
-                </flux:button>
-            </div>
-        </form>
-
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
-        </div>
-    </div>
+    @if (Route::has('register'))
+        <p class="text-center text-preset-4 text-dark-grey">
+            {{ __('New to devjobs?') }}
+            <a href="{{ route('register') }}" class="rounded-sm font-bold text-violet transition-colors hover:text-light-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet dark:text-light-violet dark:hover:text-white" wire:navigate>
+                {{ __('Create an account') }}
+            </a>
+        </p>
+    @endif
 </x-layouts::auth>

@@ -1,69 +1,61 @@
-<x-layouts::auth :title="__('Register')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Create an account')" :description="__('Enter your details below to create your account')" />
+{{-- Sign up (not in the designs): the devjobs account layout, see layouts/auth/simple. --}}
+@php
+    $passwordRules = \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString();
+@endphp
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+<x-layouts::auth :title="__('Sign up')">
+    <x-auth-header :title="__('Create your account')" :description="__('Post jobs for your company and manage them in one place. It’s free.')" />
 
-        <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
-            @csrf
-            <!-- Name -->
-            <flux:input
-                name="name"
-                :label="__('Name')"
-                :value="old('name')"
-                type="text"
-                required
-                autofocus
-                autocomplete="name"
-                :placeholder="__('Full name')"
-            />
+    <x-auth-session-status :status="session('status')" />
 
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
-                required
-                autocomplete="email"
-                placeholder="email@example.com"
-            />
+    <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
+        @csrf
 
-            <!-- Password -->
-            <flux:input
-                name="password"
-                :label="__('Password')"
-                type="password"
-                required
-                autocomplete="new-password"
-                :placeholder="__('Password')"
-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
+        <x-form-field
+            name="name"
+            :label="__('Full name')"
+            placeholder="Jane Doe"
+            required
+            autofocus
+            autocomplete="name"
+        />
 
-            <!-- Confirm Password -->
-            <flux:input
-                name="password_confirmation"
-                :label="__('Confirm password')"
-                type="password"
-                required
-                autocomplete="new-password"
-                :placeholder="__('Confirm password')"
-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
+        <x-form-field
+            name="email"
+            type="email"
+            :label="__('Work email')"
+            placeholder="jane@company.com"
+            required
+            autocomplete="email"
+        />
 
-            <div class="flex items-center justify-end">
-                <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
-                    {{ __('Create account') }}
-                </flux:button>
-            </div>
-        </form>
+        <x-form-field
+            name="password"
+            type="password"
+            :label="__('Password')"
+            required
+            autocomplete="new-password"
+            :passwordrules="$passwordRules"
+            viewable
+        />
 
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Already have an account?') }}</span>
-            <flux:link :href="route('login')" wire:navigate>{{ __('Log in') }}</flux:link>
-        </div>
-    </div>
+        <x-form-field
+            name="password_confirmation"
+            type="password"
+            :label="__('Confirm password')"
+            required
+            autocomplete="new-password"
+            :passwordrules="$passwordRules"
+            viewable
+        />
+
+        <x-button type="submit" class="w-full" data-test="register-user-button">{{ __('Create account') }}</x-button>
+    </form>
+
+    <p class="text-center text-preset-4 text-dark-grey">
+        {{ __('Already have an account?') }}
+        <a href="{{ route('login') }}" class="rounded-sm font-bold text-violet transition-colors hover:text-light-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet dark:text-light-violet dark:hover:text-white" wire:navigate>
+            {{ __('Log in') }}
+        </a>
+    </p>
 </x-layouts::auth>

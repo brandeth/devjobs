@@ -1,31 +1,27 @@
+{{-- Forgot password (not in the designs): the devjobs account layout, see layouts/auth/simple. --}}
 <x-layouts::auth :title="__('Forgot password')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Forgot password')" :description="__('Enter your email to receive a password reset link')" />
+    <x-auth-header :title="__('Forgot your password?')" :description="__('Enter your email and we’ll send you a link to choose a new one.')" />
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+    <x-auth-session-status :status="session('status')" />
 
-        <form method="POST" action="{{ route('password.email') }}" class="flex flex-col gap-6">
-            @csrf
+    <form method="POST" action="{{ route('password.email') }}" class="flex flex-col gap-6">
+        @csrf
 
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                type="email"
-                required
-                autofocus
-                placeholder="email@example.com"
-            />
+        <x-form-field
+            name="email"
+            type="email"
+            :label="__('Email address')"
+            placeholder="email@example.com"
+            required
+            autofocus
+            autocomplete="email"
+        />
 
-            <flux:button variant="primary" type="submit" class="w-full" data-test="email-password-reset-link-button">
-                {{ __('Email password reset link') }}
-            </flux:button>
-        </form>
+        <x-button type="submit" class="w-full" data-test="email-password-reset-link-button">{{ __('Email reset link') }}</x-button>
+    </form>
 
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-400">
-            <span>{{ __('Or, return to') }}</span>
-            <flux:link :href="route('login')" wire:navigate>{{ __('log in') }}</flux:link>
-        </div>
-    </div>
+    <p class="text-center text-preset-4 text-dark-grey">
+        {{ __('Remembered it?') }}
+        <a href="{{ route('login') }}" class="rounded-sm font-bold text-violet transition-colors hover:text-light-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet dark:text-light-violet dark:hover:text-white" wire:navigate>{{ __('Log in') }}</a>
+    </p>
 </x-layouts::auth>

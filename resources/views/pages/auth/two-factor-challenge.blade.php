@@ -1,7 +1,8 @@
+{{-- Two-factor challenge (not in the designs): the devjobs account layout, see layouts/auth/simple. --}}
 <x-layouts::auth :title="__('Two-factor authentication')">
-    <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-8">
         <div
-            class="relative w-full h-auto"
+            class="relative flex h-auto w-full flex-col gap-8"
             x-cloak
             x-data="{
                 showRecoveryInput: @js($errors->has('recovery_code')),
@@ -46,9 +47,9 @@
             <form method="POST" action="{{ route('two-factor.login.store') }}">
                 @csrf
 
-                <div class="space-y-5 text-center">
+                <div class="flex flex-col gap-6">
                     <div x-show="!showRecoveryInput">
-                        <div class="flex items-center justify-center my-5" x-ref="otp">
+                        <div class="flex items-center justify-center" x-ref="otp">
                             <flux:otp
                                 x-model="code"
                                 length="6"
@@ -61,40 +62,26 @@
                     </div>
 
                     <div x-show="showRecoveryInput">
-                        <div class="my-5">
-                            <flux:input
-                                type="text"
-                                name="recovery_code"
-                                x-ref="recovery_code"
-                                x-bind:required="showRecoveryInput"
-                                autocomplete="one-time-code"
-                                x-model="recovery_code"
-                            />
-                        </div>
-
-                        @error('recovery_code')
-                            <flux:text color="red">
-                                {{ $message }}
-                            </flux:text>
-                        @enderror
+                        <x-form-field
+                            name="recovery_code"
+                            :label="__('Recovery code')"
+                            x-ref="recovery_code"
+                            x-bind:required="showRecoveryInput"
+                            autocomplete="one-time-code"
+                            x-model="recovery_code"
+                        />
                     </div>
 
-                    <flux:button
-                        variant="primary"
-                        type="submit"
-                        class="w-full"
-                    >
-                        {{ __('Continue') }}
-                    </flux:button>
+                    <x-button type="submit" class="w-full">{{ __('Continue') }}</x-button>
                 </div>
 
-                <div class="mt-5 space-x-0.5 text-sm leading-5 text-center">
-                    <span class="opacity-50">{{ __('or you can') }}</span>
-                    <div class="inline font-medium underline cursor-pointer opacity-80">
-                        <span x-show="!showRecoveryInput" @click="toggleInput()">{{ __('login using a recovery code') }}</span>
-                        <span x-show="showRecoveryInput" @click="toggleInput()">{{ __('login using an authentication code') }}</span>
-                    </div>
-                </div>
+                <p class="mt-8 text-center text-preset-4 text-dark-grey">
+                    {{ __('Or') }}
+                    <button type="button" x-on:click="toggleInput()" class="cursor-pointer rounded-sm font-bold text-violet transition-colors hover:text-light-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet dark:text-light-violet dark:hover:text-white">
+                        <span x-show="!showRecoveryInput">{{ __('use a recovery code') }}</span>
+                        <span x-show="showRecoveryInput">{{ __('use an authentication code') }}</span>
+                    </button>
+                </p>
             </form>
         </div>
     </div>
