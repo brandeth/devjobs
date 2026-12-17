@@ -9,8 +9,9 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * The companies, brand colors and jobs from the designs, with the designs' filler copy.
+ * The companies, brand colors, logos and jobs from the designs, with the designs' filler copy.
  * Company sites and apply links point at example.com, never a real company's site.
+ * Logos are in public/images/logos, one SVG per company: its name in lowercase, without spaces.
  *
  * Safe to run again, e.g. on every deploy: it updates the companies and jobs it
  * created before (matched by website and title), so their IDs and links stay the
@@ -20,6 +21,9 @@ use Illuminate\Support\Str;
  */
 class JobListingSeeder extends Seeder
 {
+    /** Where the companies' logos are, under public/. */
+    public const LOGO_PATH = '/images/logos';
+
     /** Company name => brand color. */
     private const COMPANIES = [
         'Scoot' => '#E99210',
@@ -36,6 +40,12 @@ class JobListingSeeder extends Seeder
         'Typemaster' => '#F16718',
     ];
 
+    /** The public path of a company's logo, e.g. "Office Lite" => /images/logos/officelite.svg. */
+    public static function logoFor(string $company): string
+    {
+        return self::LOGO_PATH.'/'.Str::lower(str_replace(' ', '', $company)).'.svg';
+    }
+
     public function run(): void
     {
         $companies = collect(self::COMPANIES)->map(function (string $color, string $name) {
@@ -43,7 +53,7 @@ class JobListingSeeder extends Seeder
 
             return Company::query()->updateOrCreate(
                 ['website' => $website, 'user_id' => null],
-                ['name' => $name, 'logo_background' => $color],
+                ['name' => $name, 'logo' => self::logoFor($name), 'logo_background' => $color],
             );
         });
 

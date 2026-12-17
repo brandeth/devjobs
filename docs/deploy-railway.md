@@ -2,7 +2,7 @@
 
 devjobs runs on [Railway](https://railway.com) as one app service and a Postgres database, with an optional volume for uploaded logos. The live site is a portfolio demo: sign-up is off, and visitors use [demo mode](demo-mode.md).
 
-Railway builds the app with **Railpack**. It detects Laravel, installs PHP (8.4, from `composer.json`) with the extensions `composer.json` asks for (`ext-pdo_pgsql`), runs `composer install` and `npm run build`, and serves `public/`. At start it links storage and caches config, routes and views. (Railway's Laravel guide and the Railpack docs differ on the web server, php-fpm with Caddy or FrankenPHP; nothing here depends on which.)
+Railway builds the app with **Railpack**. It detects Laravel, installs PHP (8.4, from `composer.json`) with the extensions `composer.json` asks for (`ext-pdo_pgsql`), runs `composer install` and `npm run build`, and serves `public/`. Each time the app starts, Railpack's start script runs `migrate --force`, `storage:link`, `optimize:clear` (which includes clearing the cache) and `optimize`. (Railway's Laravel guide and the Railpack docs differ on the web server, php-fpm with Caddy or FrankenPHP; nothing here depends on which.)
 
 Railway's file-based config (`railway.json`) can't be used by new services any more, so the settings below are made in the dashboard, once. Everything else is in the repo:
 
@@ -45,10 +45,9 @@ MAIL_MAILER=log
 
 DEMO_ENABLED=true
 REGISTRATION_ENABLED=false
-
-# Migrations run in the pre-deploy command instead (step 3).
-RAILPACK_SKIP_MIGRATIONS=true
 ```
+
+Don't set `RAILPACK_SKIP_MIGRATIONS`. Railpack's start-up step migrates, then clears the cache, and with `CACHE_STORE=database` clearing the cache needs the `cache` table. If migrations were skipped there and the pre-deploy command hadn't run, the app would crash on start. Migrating in both places is harmless: the second run finds nothing to do.
 
 - **APP_KEY:** run `php artisan key:generate --show` on your computer and paste the output (it starts with `base64:`). Keep it the same from then on: changing it signs everyone out.
 - `${{Postgres.DATABASE_URL}}` is a reference: Railway fills in the database's URL. If you renamed the database service, use its name instead of `Postgres`.
@@ -60,7 +59,7 @@ On the app service, **Settings**:
 
 - **Networking → Public Networking → Generate Domain** (or add your own domain). Put the address in `APP_URL`, with `https://`.
 - **Deploy → Pre-Deploy Command:** `sh railway/pre-deploy.sh`
-  It runs in a separate container before the new version goes live. If a migration fails, the deploy stops and the old version keeps running.
+  It runs in a separate container before the new version goes live. If a migration fails, the deploy stops and the old version keeps running. It also seeds the sample jobs, so without it the board stays empty. Check it ran: the deployment's logs have a pre-deploy section ending in "15 job listings in the database."
 - **Deploy → Healthcheck Path:** `/up` (Laravel's health check page), so a broken version never replaces a working one.
 
 Then **Deploy**. The first pre-deploy creates the tables and the 15 sample jobs.
@@ -114,6 +113,8 @@ Push to the branch the service deploys from (usually `main`). Railway builds the
 
 - **Logs:** the service's **Deployments → View Logs**. Errors appear as JSON lines (`LOG_CHANNEL=stderr`).
 - **Pre-deploy failed:** its log shows the failing migration or seeder. Nothing changed on the live site.
+- **`relation "cache" does not exist` on start:** the database hasn't been migrated. Check the pre-deploy command is set (step 3) and that `RAILPACK_SKIP_MIGRATIONS` isn't set, then redeploy.
+- **The board is empty:** the pre-deploy command didn't run, so the sample jobs weren't seeded. Set it (step 3) and redeploy.
 - **"No application encryption key":** `APP_KEY` is missing.
 - **Mixed-content warnings or `http://` links:** check `APP_URL` starts with `https://`.
 - **Every visitor hits the demo's "Too many tries" page:** the app isn't seeing visitors' IPs. Check that `bootstrap/app.php` still trusts proxies.

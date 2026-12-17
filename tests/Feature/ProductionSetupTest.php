@@ -54,6 +54,26 @@ class ProductionSetupTest extends TestCase
         $this->assertTrue($after->first()->greaterThan($before->first()), '"Posted" times move forward with each deploy.');
     }
 
+    public function test_every_seeded_company_has_a_logo_file_that_is_shown(): void
+    {
+        $this->seed(JobListingSeeder::class);
+
+        $companies = Company::query()->get();
+        $this->assertCount(12, $companies);
+
+        foreach ($companies as $company) {
+            $this->assertNotNull($company->logo, "{$company->name} has a logo.");
+            $this->assertFileExists(public_path($company->logo), "{$company->name}'s logo file is in public/.");
+            $this->assertSame($company->logo, $company->logo_url);
+        }
+
+        $this->assertSame('/images/logos/officelite.svg', JobListingSeeder::logoFor('Office Lite'));
+
+        $job = JobListing::query()->with('company')->firstOrFail();
+        $this->get('/')->assertOk()->assertSee('src="/images/logos/', false);
+        $this->get(route('jobs.show', $job))->assertOk()->assertSee('src="'.$job->company->logo.'"', false);
+    }
+
     public function test_reseeding_leaves_companies_owned_by_accounts_alone(): void
     {
         $owned = Company::factory()->ownedBy()->create(['name' => 'Mine', 'website' => 'https://example.com/scoot']);
