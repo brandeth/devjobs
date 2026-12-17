@@ -36,17 +36,22 @@
             {{--
                 Company card. Mobile: centered, 50×50 logo half above the card (25px).
                 md and up: 140×140 logo square on the left, name and site, Company Site on the right.
+                The logo is drawn at twice its file's size there (Scoot: 81×23), capped at 80% of the square.
+                From md the card has no background of its own: the logo and the text side each paint
+                their half, so no white layer sits under the logo's rounded corners and shows as a
+                light line along them.
             --}}
-            <div class="mx-auto mt-6.25 flex w-full max-w-182.5 flex-col items-center gap-6 rounded-md bg-white px-8 pb-8.25 text-center dark:bg-very-dark-blue md:mt-0 md:h-35 md:flex-row md:gap-10 md:overflow-hidden md:p-0 md:text-left">
+            <div class="mx-auto mt-6.25 flex w-full max-w-182.5 flex-col items-center gap-6 rounded-md bg-white px-8 pb-8.25 text-center dark:bg-very-dark-blue md:mt-0 md:h-35 md:flex-row md:gap-0 md:bg-transparent md:p-0 md:text-left md:dark:bg-transparent">
                 <x-company-logo
                     :company="$company->name"
                     :logo="$company->logo_url"
                     :background="$company->logo_background"
                     letter-class="text-preset-3 md:text-[3rem] md:leading-none"
-                    class="-mt-6.25 size-12.5 rounded-2xl md:mt-0 md:size-35 md:rounded-none"
+                    image-class="md:max-h-[40%] md:max-w-[40%] md:scale-200"
+                    class="-mt-6.25 size-12.5 rounded-2xl md:mt-0 md:size-35 md:rounded-l-md md:rounded-r-none"
                 />
 
-                <div class="flex flex-col items-center gap-4 md:flex-1 md:flex-row md:justify-between md:pr-10 lg:pr-10.75">
+                <div class="flex flex-col items-center gap-4 md:flex-1 md:flex-row md:justify-between md:self-stretch md:rounded-r-md md:bg-white md:pr-10 md:pl-10 lg:pr-10.75 md:dark:bg-very-dark-blue">
                     <div class="flex flex-col gap-2 md:gap-1.5">
                         <p class="text-preset-3 text-very-dark-blue dark:text-white md:text-preset-2">{{ $company->name }}</p>
                         <p class="text-preset-4 text-dark-grey">{{ $company->website_label }}</p>
