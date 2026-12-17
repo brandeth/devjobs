@@ -62,6 +62,20 @@ class JobPageTest extends TestCase
             ->assertSee('text-white', false);
     }
 
+    public function test_the_job_page_logo_is_doubled_on_its_large_tile_only(): void
+    {
+        $company = Company::factory()->create(['logo' => '/images/logos/scoot.svg']);
+        $job = JobListing::factory()->for($company)->create();
+
+        $this->get(route('jobs.show', $job))
+            ->assertOk()
+            ->assertSee('<img src="/images/logos/scoot.svg" alt="" class="max-h-[80%] max-w-[80%] md:max-h-[40%] md:max-w-[40%] md:scale-200"', false);
+
+        $this->blade('<x-company-logo company="Scoot" logo="/images/logos/scoot.svg" />')
+            ->assertSee('class="max-h-[80%] max-w-[80%]"', false)
+            ->assertDontSee('scale-200', false);
+    }
+
     public function test_seeder_adds_the_designs_jobs_and_can_run_again(): void
     {
         $this->seed(JobListingSeeder::class);
