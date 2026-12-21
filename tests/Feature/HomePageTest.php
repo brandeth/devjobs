@@ -78,6 +78,51 @@ class HomePageTest extends TestCase
         $this->assertSame(2, substr_count($response->getContent(), '<article'));
     }
 
+    public function test_percent_and_underscore_in_a_search_are_matched_literally(): void
+    {
+        JobListing::factory()->create(['title' => 'C_Sharp Developer', 'location' => 'Remote']);
+        JobListing::factory()->create(['title' => '100% Remote Engineer', 'location' => 'Worldwide']);
+        JobListing::factory()->create(['title' => 'Haskell Developer', 'location' => 'Remote']);
+
+        $underscore = $this->get(route('home', ['title' => '_']));
+        $underscore->assertOk()->assertSee('C_Sharp Developer')->assertDontSee('Haskell Developer');
+        $this->assertSame(1, substr_count($underscore->getContent(), '<article'));
+
+        $percent = $this->get(route('home', ['title' => '%']));
+        $percent->assertOk()->assertSee('100% Remote Engineer')->assertDontSee('Haskell Developer');
+        $this->assertSame(1, substr_count($percent->getContent(), '<article'));
+
+        $this->get(route('home', ['location' => '%']))->assertOk()->assertSee('No jobs match your search.');
+        $this->get(route('home', ['title' => 'c_sharp']))->assertOk()->assertSee('C_Sharp Developer');
+    }
+
+    public function test_the_page_number_is_capped(): void
+    {
+        JobListing::factory()->count(3)->create();
+
+        $response = $this->get(route('home', ['page' => 1_000_000]));
+
+        $response->assertOk()->assertDontSee('Load More');
+        $this->assertSame(3, substr_count($response->getContent(), '<article'));
+
+        Livewire::withQueryParams(['page' => 1_000_000])
+            ->test('pages::home')
+            ->assertSet('page', 50)
+            ->call('loadMore')
+            ->assertSet('page', 50);
+    }
+
+    public function test_load_more_stops_at_the_last_allowed_page(): void
+    {
+        JobListing::factory()->count(50 * self::PER_PAGE + 1)->create();
+
+        $this->get(route('home', ['page' => 49]))->assertOk()->assertSee('page=50', false);
+
+        $response = $this->get(route('home', ['page' => 50]));
+        $response->assertOk()->assertDontSee('Load More');
+        $this->assertSame(50 * self::PER_PAGE, substr_count($response->getContent(), '<article'));
+    }
+
     public function test_jobs_are_filtered_by_location_and_full_time(): void
     {
         JobListing::factory()->fullTime()->create(['title' => 'Senior Software Engineer', 'location' => 'United Kingdom']);

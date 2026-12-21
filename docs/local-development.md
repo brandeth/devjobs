@@ -39,9 +39,15 @@ Sign in (the seeded account is `test@example.com`, with the password from `UserF
 
 `phpunit.xml` runs the test suite against an in-memory SQLite database. This keeps tests fast and independent of your local data, which is why `pdo_sqlite` must stay enabled.
 
+CI runs the same tests against Postgres, which production uses, so it catches anything that behaves differently there. To do the same locally, point the tests at a separate, empty database (never your app database: each test wipes it). Environment variables override `phpunit.xml`:
+
+```powershell
+$env:DB_CONNECTION='pgsql'; $env:DB_DATABASE='devjobs_testing'; php artisan test; Remove-Item Env:DB_CONNECTION, Env:DB_DATABASE
+```
+
 ## CI
 
-The GitHub Actions workflow (`.github/workflows/tests.yml`) starts a throwaway `postgres:16` service. `composer setup` runs the migrations against it, so CI catches migrations that don't work on Postgres. The tests then run on in-memory SQLite, as they do locally.
+The GitHub Actions workflow (`.github/workflows/tests.yml`) starts a throwaway `postgres:16` service. `composer setup` runs the migrations against it, then lint, static analysis and the test suite run, with the tests on that Postgres database rather than SQLite.
 
 ## Running the app
 
