@@ -29,6 +29,12 @@ new #[Layout('layouts::site')] class extends Component {
     /** Jobs shown at first, and added by each Load More. */
     public const PER_PAGE = 12;
 
+    /**
+     * The most pages Load More goes to (600 jobs), so a link like ?page=1000000 can't
+     * make the database fetch millions of rows.
+     */
+    public const MAX_PAGE = 50;
+
     #[Url(except: '')]
     public string $title = '';
 
@@ -51,7 +57,7 @@ new #[Layout('layouts::site')] class extends Component {
 
     public function mount(): void
     {
-        $this->page = max(1, $this->page);
+        $this->page = $this->pages();
         $this->draft = ['title' => $this->title, 'location' => $this->location, 'fullTime' => $this->fullTime];
     }
 
@@ -65,7 +71,13 @@ new #[Layout('layouts::site')] class extends Component {
 
     public function loadMore(): void
     {
-        $this->page++;
+        $this->page = min($this->pages() + 1, self::MAX_PAGE);
+    }
+
+    /** The page to show, kept between 1 and MAX_PAGE whatever the URL or request says. */
+    private function pages(): int
+    {
+        return min(max(1, $this->page), self::MAX_PAGE);
     }
 
     /**
@@ -82,7 +94,7 @@ new #[Layout('layouts::site')] class extends Component {
             ->search($this->title, $this->location, $this->fullTime)
             ->latest('posted_at')
             ->orderByDesc('id')
-            ->limit($this->page * self::PER_PAGE + 1)
+            ->limit($this->pages() * self::PER_PAGE + 1)
             ->get();
     }
 
@@ -94,7 +106,7 @@ new #[Layout('layouts::site')] class extends Component {
     #[Computed]
     public function jobs(): array
     {
-        return $this->results->take($this->page * self::PER_PAGE)->map(fn (JobListing $job) => [
+        return $this->results->take($this->pages() * self::PER_PAGE)->map(fn (JobListing $job) => [
             'title' => $job->title,
             'company' => $job->company->name,
             'location' => $job->location,
@@ -110,7 +122,7 @@ new #[Layout('layouts::site')] class extends Component {
     #[Computed]
     public function loadMoreUrl(): ?string
     {
-        if ($this->results->count() <= $this->page * self::PER_PAGE) {
+        if ($this->pages() >= self::MAX_PAGE || $this->results->count() <= $this->pages() * self::PER_PAGE) {
             return null;
         }
 
@@ -118,7 +130,7 @@ new #[Layout('layouts::site')] class extends Component {
             'title' => $this->title,
             'location' => $this->location,
             'full_time' => $this->fullTime ? 1 : null,
-            'page' => $this->page + 1,
+            'page' => $this->pages() + 1,
         ], fn ($value) => $value !== '' && $value !== null));
     }
 }; ?>

@@ -71,12 +71,36 @@ class JobListing extends Model
         $query
             // The title filter also matches the company name ("title, companies, expertise").
             ->when($title !== '', fn (Builder $query) => $query->where(
-                fn (Builder $query) => $query
-                    ->whereLike('title', "%{$title}%")
-                    ->orWhereHas('company', fn (Builder $company) => $company->whereLike('name', "%{$title}%")),
+                fn (Builder $query) => self::whereContains($query, 'title', $title)
+                    ->orWhereHas('company', fn (Builder $company) => self::whereContains($company, 'name', $title)),
             ))
-            ->when($location !== '', fn (Builder $query) => $query->whereLike('location', "%{$location}%"))
+            ->when($location !== '', fn (Builder $query) => self::whereContains($query, 'location', $location))
             ->when($fullTimeOnly, fn (Builder $query) => $query->where('contract', Contract::FullTime));
+    }
+
+    /**
+     * Where the column contains the text, ignoring case, like whereLike('%text%'), but
+     * with % and _ in the text matched literally rather than as wildcards (so searching
+     * for "_" doesn't match every job). "!" is the escape character, as every database
+     * accepts it without extra quoting.
+     *
+     * The column goes into raw SQL, so it's limited to these fixed names; the text is
+     * always a bound value.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  'title'|'location'|'name'  $column
+     * @return Builder<TModel>
+     */
+    private static function whereContains(Builder $query, string $column, string $text): Builder
+    {
+        $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $text).'%';
+
+        // Matches whereLike: ILIKE on Postgres; LIKE already ignores case elsewhere.
+        $operator = $query->getModel()->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
+        return $query->whereRaw("{$column} {$operator} ? escape '!'", [$pattern]);
     }
 
     /**

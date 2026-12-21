@@ -13,8 +13,8 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
-    # Throwaway Postgres for `composer setup` (migrations run against it).
-    # The test suite itself uses in-memory SQLite, configured in phpunit.xml.
+    # Throwaway Postgres, like production: `composer setup` migrates it, then the
+    # test suite runs against it (see the last step) instead of phpunit.xml's SQLite.
     services:
       postgres:
         image: postgres:16
@@ -56,5 +56,10 @@ jobs:
       - name: Setup Application
         run: composer setup
 
+      # Real environment variables win over phpunit.xml's <env> values (they don't
+      # set force="true"), so the tests use this Postgres database, not SQLite.
       - name: Run CI Checks
         run: composer ci:check
+        env:
+          DB_CONNECTION: pgsql
+          DB_DATABASE: devjobs
